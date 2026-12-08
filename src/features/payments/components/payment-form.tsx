@@ -211,7 +211,7 @@ export function PaymentForm({ appointmentId, onSaved }: PaymentFormProps) {
             <NativeSelect
               id="payment-rate-preset"
               aria-label="Tasa del día"
-              defaultValue={String(availableRates[0].id)}
+              defaultValue={String(availableRates[0]?.id ?? '')}
               onChange={(event) => {
                 const selected = availableRates.find((r) => String(r.id) === event.target.value)
                 if (selected) {

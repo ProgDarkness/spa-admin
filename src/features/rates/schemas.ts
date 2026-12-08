@@ -34,7 +34,6 @@ const nameSchema = z
   .trim()
   .min(1, INVALID_NAME_MESSAGE)
   .max(60, INVALID_NAME_MESSAGE)
-  .default('Principal')
 
 export const rateFormFieldsSchema = z.object({
   date: dateSchema,

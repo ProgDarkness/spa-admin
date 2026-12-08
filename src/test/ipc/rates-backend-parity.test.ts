@@ -50,7 +50,7 @@ describe('paridad de forma con los bindings generados', () => {
   it('cada comando viaja con el nombre y las claves de argumento del contrato', async () => {
     await commands.listRates()
     await commands.getRate('2026-11-12')
-    await commands.upsertRate('2026-11-12', 1)
+    await commands.upsertRate('2026-11-12', null, 1)
 
     expect(invoked.map((call) => [call.cmd, call.args === undefined ? [] : Object.keys(call.args as object)])).toEqual([
       ['list_rates', []],
@@ -62,7 +62,7 @@ describe('paridad de forma con los bindings generados', () => {
   it('toda ExchangeRate devuelta tiene exactamente las claves del contrato', async () => {
     const listed = await commands.listRates()
     const found = await commands.getRate('2026-11-12')
-    const upserted = await commands.upsertRate('2030-01-01', 5)
+    const upserted = await commands.upsertRate('2030-01-01', null, 5)
 
     const rates = [
       ...(listed.status === 'ok' ? listed.data : []),
@@ -73,7 +73,7 @@ describe('paridad de forma con los bindings generados', () => {
   })
 
   it('los tipos de cada campo coinciden con el contrato', async () => {
-    const upserted = await commands.upsertRate('2030-01-01', 5)
+    const upserted = await commands.upsertRate('2030-01-01', null, 5)
 
     expect(upserted.status === 'ok' && upserted.data).toMatchObject({
       date: expect.any(String),
@@ -86,7 +86,7 @@ describe('paridad de forma con los bindings generados', () => {
   })
 
   it('los errores llevan las cuatro claves de AppError y un código existente en bindings', async () => {
-    const validation = await errorOf(() => commands.upsertRate('hoy', 1))
+    const validation = await errorOf(() => commands.upsertRate('hoy', null, 1))
     session = null
     const unauthenticated = await errorOf(() => commands.listRates())
     session = { ...MANAGER, permissions: [] }

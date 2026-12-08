@@ -4,8 +4,8 @@ import type { ExchangeRate } from '@/lib/model'
 import { RatesTable } from './rates-table'
 
 const RATES: readonly ExchangeRate[] = [
-  { date: '2026-11-12', rateBsPerUsdE4: 365000 },
-  { date: '2026-11-11', rateBsPerUsdE4: 364500 },
+  { id: 1, date: '2026-11-12', name: 'Principal', rateBsPerUsdE4: 365000  },
+  { id: 1, date: '2026-11-11', name: 'Principal', rateBsPerUsdE4: 364500  },
 ]
 
 describe('RatesTable', () => {
