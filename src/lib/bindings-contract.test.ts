@@ -26,6 +26,7 @@ describe('contrato entre bindings generados y model', () => {
       'listPaymentMethods',
       'listPayments',
       'listRates',
+      'listRatesByDate',
       'listResources',
       'listRoles',
       'listServices',

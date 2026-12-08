@@ -86,7 +86,6 @@ fn command_catalog<R: tauri::Runtime>() -> tauri_specta::Builder<R> {
             set_payment_method_active,
             list_rates,
             get_rate,
-            list_rates,
             list_rates_by_date,
             upsert_rate,
             list_clients,

@@ -2,7 +2,7 @@ use tauri::Manager;
 
 use super::*;
 
-pub(super) const REGISTERED_COMMANDS: [&str; 49] = [
+pub(super) const REGISTERED_COMMANDS: [&str; 50] = [
     "login",
     "logout",
     "current_session",
@@ -33,6 +33,7 @@ pub(super) const REGISTERED_COMMANDS: [&str; 49] = [
     "set_payment_method_active",
     "list_rates",
     "get_rate",
+    "list_rates_by_date",
     "upsert_rate",
     "list_clients",
     "get_client",

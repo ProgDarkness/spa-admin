@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-list-rates-by-date"
+description = "Enables the list_rates_by_date command without any pre-configured scope."
+commands.allow = ["list_rates_by_date"]
+
+[[permission]]
+identifier = "deny-list-rates-by-date"
+description = "Denies the list_rates_by_date command without any pre-configured scope."
+commands.deny = ["list_rates_by_date"]

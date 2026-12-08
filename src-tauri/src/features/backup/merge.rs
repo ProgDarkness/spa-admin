@@ -18,15 +18,51 @@ struct TableMergeSpec {
 }
 
 const MERGE_SPECS: &[TableMergeSpec] = &[
-    TableMergeSpec { table: "users", conflict_target: "id", do_nothing: false },
-    TableMergeSpec { table: "services", conflict_target: "id", do_nothing: false },
-    TableMergeSpec { table: "resources", conflict_target: "id", do_nothing: false },
-    TableMergeSpec { table: "payment_methods", conflict_target: "id", do_nothing: false },
-    TableMergeSpec { table: "exchange_rates", conflict_target: "date, name", do_nothing: false },
-    TableMergeSpec { table: "clients", conflict_target: "id", do_nothing: false },
-    TableMergeSpec { table: "appointments", conflict_target: "id", do_nothing: false },
-    TableMergeSpec { table: "appointment_payments", conflict_target: "id", do_nothing: false },
-    TableMergeSpec { table: "audit_log", conflict_target: "id", do_nothing: true },
+    TableMergeSpec {
+        table: "users",
+        conflict_target: "id",
+        do_nothing: false,
+    },
+    TableMergeSpec {
+        table: "services",
+        conflict_target: "id",
+        do_nothing: false,
+    },
+    TableMergeSpec {
+        table: "resources",
+        conflict_target: "id",
+        do_nothing: false,
+    },
+    TableMergeSpec {
+        table: "payment_methods",
+        conflict_target: "id",
+        do_nothing: false,
+    },
+    TableMergeSpec {
+        table: "exchange_rates",
+        conflict_target: "date, name",
+        do_nothing: false,
+    },
+    TableMergeSpec {
+        table: "clients",
+        conflict_target: "id",
+        do_nothing: false,
+    },
+    TableMergeSpec {
+        table: "appointments",
+        conflict_target: "id",
+        do_nothing: false,
+    },
+    TableMergeSpec {
+        table: "appointment_payments",
+        conflict_target: "id",
+        do_nothing: false,
+    },
+    TableMergeSpec {
+        table: "audit_log",
+        conflict_target: "id",
+        do_nothing: true,
+    },
 ];
 
 fn table_columns(conn: &Connection, table: &str) -> Result<Vec<String>, DbError> {
@@ -52,7 +88,10 @@ fn build_upsert_sql(spec: &TableMergeSpec, columns: &[String]) -> String {
             .map(|col| format!("{col} = excluded.{col}"))
             .collect::<Vec<_>>()
             .join(", ");
-        format!("ON CONFLICT({}) DO UPDATE SET {updates}", spec.conflict_target)
+        format!(
+            "ON CONFLICT({}) DO UPDATE SET {updates}",
+            spec.conflict_target
+        )
     };
     format!(
         "INSERT INTO {} ({cols}) VALUES ({placeholders}) {conflict_clause}",

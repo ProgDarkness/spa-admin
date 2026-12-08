@@ -33,6 +33,7 @@ const APP_COMMANDS: &[&str] = &[
     "set_payment_method_active",
     "list_rates",
     "get_rate",
+    "list_rates_by_date",
     "upsert_rate",
     "list_clients",
     "get_client",

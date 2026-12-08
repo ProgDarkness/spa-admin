@@ -61,7 +61,14 @@ fn insert_rate_stores_the_rate_stamped_with_the_actor() {
 #[test]
 fn find_rate_returns_none_for_a_date_without_rate() {
     let conn = migrated();
-    insert_rate(&conn, "2026-11-12", "Principal", 365_000, actor(&conn, "duena")).unwrap();
+    insert_rate(
+        &conn,
+        "2026-11-12",
+        "Principal",
+        365_000,
+        actor(&conn, "duena"),
+    )
+    .unwrap();
 
     assert_eq!(find_rate(&conn, "2026-11-13").unwrap(), None);
 }
@@ -101,7 +108,14 @@ fn list_rates_orders_by_date_descending_whatever_the_insertion_order() {
 #[test]
 fn list_rates_exposes_only_date_and_value() {
     let conn = migrated();
-    insert_rate(&conn, "2026-11-12", "Principal", 365_000, actor(&conn, "duena")).unwrap();
+    insert_rate(
+        &conn,
+        "2026-11-12",
+        "Principal",
+        365_000,
+        actor(&conn, "duena"),
+    )
+    .unwrap();
 
     assert_eq!(
         list_rates(&conn).unwrap(),

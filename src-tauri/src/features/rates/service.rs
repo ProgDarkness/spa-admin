@@ -2,7 +2,8 @@ use rusqlite::Connection;
 use serde_json::{json, Value};
 
 use super::model::{
-    is_calendar_date, ExchangeRate, RatesError, DEFAULT_RATE_NAME, MAX_RATE_E4, MAX_RATE_NAME_LENGTH,
+    is_calendar_date, ExchangeRate, RatesError, DEFAULT_RATE_NAME, MAX_RATE_E4,
+    MAX_RATE_NAME_LENGTH,
 };
 use super::repository;
 use crate::features::audit::{AuditAction, AuditEntity, Diff};
@@ -72,10 +73,7 @@ pub fn get_rate(conn: &Connection, date: &str) -> Result<Option<ExchangeRate>, R
     Ok(repository::find_rate(conn, date)?.map(|stored| stored.rate))
 }
 
-pub fn list_rates_for_date(
-    conn: &Connection,
-    date: &str,
-) -> Result<Vec<ExchangeRate>, RatesError> {
+pub fn list_rates_for_date(conn: &Connection, date: &str) -> Result<Vec<ExchangeRate>, RatesError> {
     require_calendar_date(date)?;
     Ok(repository::list_rates_for_date(conn, date)?)
 }
