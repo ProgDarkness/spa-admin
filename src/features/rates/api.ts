@@ -7,9 +7,13 @@ import type { ExchangeRate, LocalDate, RateE4, Result } from '@/lib/model'
 const mirrorSync = createMirrorSync()
 
 function withRate(rates: readonly ExchangeRate[], rate: ExchangeRate): readonly ExchangeRate[] {
-  const isReplacement = rates.some((existing) => existing.date === rate.date)
+  const isReplacement = rates.some(
+    (existing) => existing.date === rate.date && existing.name === rate.name,
+  )
   if (!isReplacement) return [...rates, rate]
-  return rates.map((existing) => (existing.date === rate.date ? rate : existing))
+  return rates.map((existing) =>
+    existing.date === rate.date && existing.name === rate.name ? rate : existing,
+  )
 }
 
 function replaceRates(rates: readonly ExchangeRate[]): void {
@@ -29,10 +33,21 @@ export function listRates(): Promise<Result<ExchangeRate[]>> {
   return mirrorSync.list(() => commands.listRates(), replaceRates)
 }
 
+export function listRatesByDate(date: LocalDate): Promise<Result<ExchangeRate[]>> {
+  return callBackend(() => commands.listRatesByDate(date))
+}
+
 export function getRate(date: LocalDate): Promise<Result<ExchangeRate | null>> {
   return callBackend(() => commands.getRate(date), mirrorOptionalRate)
 }
 
-export function upsertRate(date: LocalDate, rateBsPerUsdE4: RateE4): Promise<Result<ExchangeRate>> {
-  return callBackend(() => commands.upsertRate(date, rateBsPerUsdE4), mirrorSync.reflectMutation(mirrorRate))
+export function upsertRate(
+  date: LocalDate,
+  rateBsPerUsdE4: RateE4,
+  name: string | null = null,
+): Promise<Result<ExchangeRate>> {
+  return callBackend(
+    () => commands.upsertRate(date, name, rateBsPerUsdE4),
+    mirrorSync.reflectMutation(mirrorRate),
+  )
 }

@@ -34,8 +34,9 @@ export const commands = {
 	updatePaymentMethod: (update: PaymentMethodUpdate, options?: InvokeOptions) => typedError<PaymentMethodSummary, AppError>(__TAURI_INVOKE("update_payment_method", { update }, options)),
 	setPaymentMethodActive: (activation: PaymentMethodActivation, options?: InvokeOptions) => typedError<PaymentMethodSummary, AppError>(__TAURI_INVOKE("set_payment_method_active", { activation }, options)),
 	listRates: (options?: InvokeOptions) => typedError<ExchangeRate[], AppError>(__TAURI_INVOKE("list_rates", undefined, options)),
+	listRatesByDate: (date: string, options?: InvokeOptions) => typedError<ExchangeRate[], AppError>(__TAURI_INVOKE("list_rates_by_date", { date }, options)),
 	getRate: (date: string, options?: InvokeOptions) => typedError<ExchangeRate | null, AppError>(__TAURI_INVOKE("get_rate", { date }, options)),
-	upsertRate: (date: string, rateBsPerUsdE4: number, options?: InvokeOptions) => typedError<ExchangeRate, AppError>(__TAURI_INVOKE("upsert_rate", { date, rateBsPerUsdE4 }, options)),
+	upsertRate: (date: string, name: string | null, rateBsPerUsdE4: number, options?: InvokeOptions) => typedError<ExchangeRate, AppError>(__TAURI_INVOKE("upsert_rate", { date, name, rateBsPerUsdE4 }, options)),
 	listClients: (filter: ClientFilter, options?: InvokeOptions) => typedError<ClientSummary[], AppError>(__TAURI_INVOKE("list_clients", { filter }, options)),
 	getClient: (id: number, options?: InvokeOptions) => typedError<ClientSummary, AppError>(__TAURI_INVOKE("get_client", { id }, options)),
 	createClient: (input: ClientInput, options?: InvokeOptions) => typedError<ClientSummary, AppError>(__TAURI_INVOKE("create_client", { input }, options)),
@@ -212,7 +213,9 @@ export type ClockRollback = {
 };
 
 export type ExchangeRate = {
+	id: number,
 	date: string,
+	name: string,
 	rateBsPerUsdE4: number,
 };
 

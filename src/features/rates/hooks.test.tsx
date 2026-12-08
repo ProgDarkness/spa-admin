@@ -30,7 +30,7 @@ describe('useRates', () => {
     const { result } = renderHook(() => useRates(), { wrapper })
 
     await waitFor(() => expect(result.current.isSuccess).toBe(true))
-    expect(result.current.data?.[0]).toEqual({ date: '2026-11-12', rateBsPerUsdE4: 365000 })
+    expect(result.current.data?.[0]).toEqual({ id: 1, date: '2026-11-12', name: 'Principal', rateBsPerUsdE4: 365000  })
     expect(queryClient.getQueryCache().findAll({ queryKey: ['rates'] })).toHaveLength(1)
   })
 
@@ -52,7 +52,7 @@ describe('useTodayRate', () => {
     const { result } = renderHook(() => useTodayRate(), { wrapper })
 
     await waitFor(() => expect(result.current.isSuccess).toBe(true))
-    expect(result.current.data).toEqual({ date: '2026-11-12', rateBsPerUsdE4: 365000 })
+    expect(result.current.data).toEqual({ id: 1, date: '2026-11-12', name: 'Principal', rateBsPerUsdE4: 365000  })
   })
 
   it('devuelve null cuando falta la tasa de hoy', async () => {
@@ -75,11 +75,11 @@ describe('useUpsertRate', () => {
     await waitFor(() => expect(result.current.rates.isSuccess).toBe(true))
 
     await act(async () => {
-      await result.current.upsert.mutateAsync({ date: '2026-12-01', rateBsPerUsdE4: 380000 })
+      await result.current.upsert.mutateAsync({ id: 1, date: '2026-12-01', name: 'Principal', rateBsPerUsdE4: 380000  })
     })
 
     await waitFor(() =>
-      expect(result.current.rates.data?.[0]).toEqual({ date: '2026-12-01', rateBsPerUsdE4: 380000 }),
+      expect(result.current.rates.data?.[0]).toEqual({ id: 8, date: '2026-12-01', name: 'Principal', rateBsPerUsdE4: 380000  }),
     )
     expect(getState().rates).toHaveLength(8)
   })
@@ -89,7 +89,7 @@ describe('useUpsertRate', () => {
     const { wrapper } = setup()
     const upsert = renderHook(() => useUpsertRate(), { wrapper })
 
-    await expect(upsert.result.current.mutateAsync({ date: '2026-12-01', rateBsPerUsdE4: 380000 })).rejects.toThrow(
+    await expect(upsert.result.current.mutateAsync({ id: 1, date: '2026-12-01', name: 'Principal', rateBsPerUsdE4: 380000  })).rejects.toThrow(
       'No tienes permiso para esta acción',
     )
   })

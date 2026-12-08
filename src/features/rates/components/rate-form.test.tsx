@@ -145,7 +145,7 @@ describe('RateForm', () => {
       expect(screen.getByLabelText(RATE_LABEL)).toBeValid()
     })
 
-    it.each(['id', 'name', 'constructor', 'toString', '__proto__', 'hasOwnProperty'])(
+    it.each(['id', 'unknownField', 'constructor', 'toString', '__proto__', 'hasOwnProperty'])(
       'muestra como alerta un validation con field %s que no es del formulario',
       async (field) => {
         rejectUpsertWith(failure('validation', field, 'Revisa el dato ingresado'))

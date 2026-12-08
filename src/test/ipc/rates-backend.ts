@@ -16,7 +16,10 @@ export type RatesBackendOptions = {
 const RATES_MANAGE = 'rates.manage'
 const PAYMENTS_READ = 'payments.read'
 const DATE_FIELD = 'date'
+const NAME_FIELD = 'name'
 const RATE_FIELD = 'rateBsPerUsdE4'
+const DEFAULT_RATE_NAME = 'Principal'
+const MAX_NAME_LENGTH = 60
 const MIN_RATE_E4 = 1
 
 function byDateDescending(first: ExchangeRate, second: ExchangeRate): number {
@@ -61,6 +64,13 @@ export function createRatesIpcBackend(next: IpcBackend, options: RatesBackendOpt
     return rows.toSorted(byDateDescending)
   }
 
+  function listRatesByDate(args: unknown): ExchangeRate[] {
+    requirePermission(options.session, RATES_MANAGE, PAYMENTS_READ)
+    const date = textArgument(args, DATE_FIELD)
+    requireSupportedDate(date)
+    return rows.filter((row) => row.date === date)
+  }
+
   function getRate(args: unknown): ExchangeRate | null {
     requirePermission(options.session, RATES_MANAGE, PAYMENTS_READ)
     const date = textArgument(args, DATE_FIELD)
@@ -71,18 +81,27 @@ export function createRatesIpcBackend(next: IpcBackend, options: RatesBackendOpt
   function upsertRate(args: unknown): ExchangeRate {
     requirePermission(options.session, RATES_MANAGE)
     const date = textArgument(args, DATE_FIELD)
+    const rawName = argumentOf(args, NAME_FIELD)
+    const name = rawName === null || rawName === undefined ? DEFAULT_RATE_NAME : String(rawName).trim()
+    if (!name || name.length > MAX_NAME_LENGTH) throw validationError(NAME_FIELD)
     const rateBsPerUsdE4 = integerArgument(args, RATE_FIELD)
     requireSupportedDate(date)
     requireRateInRange(rateBsPerUsdE4)
-    const existing = rows.find((row) => row.date === date)
+    const existing = rows.find((row) => row.date === date && row.name === name)
     if (existing?.rateBsPerUsdE4 === rateBsPerUsdE4) return existing
-    const requested: ExchangeRate = { date, rateBsPerUsdE4 }
-    setRows(existing ? rows.map((row) => (row.date === date ? requested : row)) : [...rows, requested])
+    const id = existing?.id ?? (rows.reduce((max, row) => Math.max(max, row.id ?? 0), 0) + 1)
+    const requested: ExchangeRate = { id, date, name, rateBsPerUsdE4 }
+    setRows(
+      existing
+        ? rows.map((row) => (row.date === date && row.name === name ? requested : row))
+        : [...rows, requested],
+    )
     return requested
   }
 
   const handlers: Readonly<Record<string, (args: unknown) => unknown>> = {
     list_rates: listRates,
+    list_rates_by_date: listRatesByDate,
     get_rate: getRate,
     upsert_rate: upsertRate,
   }

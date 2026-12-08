@@ -47,10 +47,11 @@ fn upsert_rate_in_transaction(
     session: &SessionState,
     beat: Beat,
     date: &str,
+    name: Option<&str>,
     rate_bs_per_usd_e4: i64,
 ) -> Result<ExchangeRate, RatesError> {
     let actor = authorize_write(tx, session, beat)?;
-    service::upsert_rate(tx, actor.id, date, rate_bs_per_usd_e4)
+    service::upsert_rate(tx, actor.id, date, name, rate_bs_per_usd_e4)
 }
 
 #[tauri::command]
@@ -84,15 +85,38 @@ pub fn get_rate(
 
 #[tauri::command]
 #[specta::specta]
+pub fn list_rates_by_date(
+    date: String,
+    db: State<'_, Database>,
+    session: State<'_, SessionState>,
+) -> Result<Vec<ExchangeRate>, AppError> {
+    Ok(
+        db.with_conn_mapped(|conn| -> Result<Vec<ExchangeRate>, RatesError> {
+            authorize_read(conn, &session)?;
+            service::list_rates_for_date(conn, &date)
+        })?,
+    )
+}
+
+#[tauri::command]
+#[specta::specta]
 pub fn upsert_rate(
     date: String,
+    name: Option<String>,
     rate_bs_per_usd_e4: i64,
     db: State<'_, Database>,
     session: State<'_, SessionState>,
 ) -> Result<ExchangeRate, AppError> {
     authorize_write_outside_transaction(&db, &session)?;
     Ok(db.with_tx(|tx| {
-        upsert_rate_in_transaction(tx, &session, Beat::now(), &date, rate_bs_per_usd_e4)
+        upsert_rate_in_transaction(
+            tx,
+            &session,
+            Beat::now(),
+            &date,
+            name.as_deref(),
+            rate_bs_per_usd_e4,
+        )
     })?)
 }
 

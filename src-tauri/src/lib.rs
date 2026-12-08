@@ -39,7 +39,7 @@ use features::payment_methods::commands::{
     create_payment_method, list_payment_methods, set_payment_method_active, update_payment_method,
 };
 use features::payments::commands::{create_payment, list_payments, void_payment};
-use features::rates::commands::{get_rate, list_rates, upsert_rate};
+use features::rates::commands::{get_rate, list_rates, list_rates_by_date, upsert_rate};
 use features::resources::commands::{
     create_resource, list_future_appointments_of_resource, list_resources, set_resource_active,
     update_resource,
@@ -86,6 +86,8 @@ fn command_catalog<R: tauri::Runtime>() -> tauri_specta::Builder<R> {
             set_payment_method_active,
             list_rates,
             get_rate,
+            list_rates,
+            list_rates_by_date,
             upsert_rate,
             list_clients,
             get_client,

@@ -20,6 +20,7 @@ type Feedback = { kind: 'saved' } | { kind: 'failed'; message: string } | null
 
 const FORM_FIELD_BY_BACKEND_FIELD: Readonly<Record<string, keyof RateFormValues>> = {
   date: 'date',
+  name: 'name',
   rateBsPerUsdE4: 'rateText',
 }
 
@@ -58,6 +59,19 @@ function RateFields({ control }: { control: Control<RateFormValues> }) {
       />
       <FormField
         control={control}
+        name="name"
+        render={({ field }) => (
+          <FormItem>
+            <FormLabel>Nombre</FormLabel>
+            <FormControl>
+              <Input autoComplete="off" placeholder="BCV, Paralelo..." {...field} />
+            </FormControl>
+            <FormMessage />
+          </FormItem>
+        )}
+      />
+      <FormField
+        control={control}
         name="rateText"
         render={({ field }) => (
           <FormItem>
@@ -79,7 +93,7 @@ export function RateForm() {
   const [feedback, setFeedback] = useState<Feedback>(null)
   const form = useForm<RateFormValues>({
     resolver: zodResolver(rateFormFieldsSchema),
-    defaultValues: { date: todayLocal(), rateText: '' },
+    defaultValues: { date: todayLocal(), name: 'Principal', rateText: '' },
   })
 
   async function submit(values: RateFormValues) {

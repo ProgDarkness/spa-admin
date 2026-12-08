@@ -154,6 +154,7 @@ fn seed_rates(conn: &Connection, owner_id: i64, today: &str) -> Result<(), Setup
             conn,
             owner_id,
             &date,
+            None,
             SEED_RATE_E4 - days_ago * RATE_STEP_E4,
         )?;
     }

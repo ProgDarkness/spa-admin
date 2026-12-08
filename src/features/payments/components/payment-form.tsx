@@ -6,9 +6,10 @@ import { NativeSelect } from '@/components/native-select'
 import { Button } from '@/components/ui/button'
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form'
 import { Input } from '@/components/ui/input'
-import { useTodayRate } from '@/features/rates/hooks'
+import { useTodayRates } from '@/features/rates/hooks'
 import { usePaymentMethods } from '@/features/payment-methods/hooks'
-import type { PaymentMethod } from '@/lib/model'
+import type { ExchangeRate, PaymentMethod } from '@/lib/model'
+import { formatRateE4 } from '@/lib/money'
 import { appErrorOf } from '@/lib/result'
 import { rateInputText } from '../domain'
 import { useCreatePayment } from '../hooks'
@@ -190,17 +191,42 @@ function FeedbackMessage({ feedback }: { feedback: Feedback }) {
 
 export function PaymentForm({ appointmentId, onSaved }: PaymentFormProps) {
   const methods = usePaymentMethods()
-  const todayRate = useTodayRate()
+  const todayRates = useTodayRates()
+  const availableRates: readonly ExchangeRate[] = todayRates.data ?? []
   const form = useForm<PaymentFormValues>({ defaultValues: EMPTY_VALUES })
   const currency = useWatch({ control: form.control, name: 'currency' })
   const { feedback, submit, isPending } = usePaymentSubmission(appointmentId, onSaved, form)
-  useRateAutofill(form, currency, todayRate.data?.rateBsPerUsdE4 ?? null)
-  const isTodayRateMissing = currency === 'VES' && todayRate.data === null
+  useRateAutofill(form, currency, availableRates[0]?.rateBsPerUsdE4 ?? null)
+  const isTodayRateMissing = currency === 'VES' && todayRates.data !== undefined && availableRates.length === 0
   const activeMethods = (methods.data ?? []).filter((method) => method.active)
 
   return (
     <Form {...form}>
       <form onSubmit={form.handleSubmit(submit)} className="grid gap-4" noValidate>
+        {currency === 'VES' && availableRates.length > 0 ? (
+          <div className="grid gap-1.5">
+            <label htmlFor="payment-rate-preset" className="text-sm font-medium">
+              Tasa del día
+            </label>
+            <NativeSelect
+              id="payment-rate-preset"
+              aria-label="Tasa del día"
+              defaultValue={String(availableRates[0].id)}
+              onChange={(event) => {
+                const selected = availableRates.find((r) => String(r.id) === event.target.value)
+                if (selected) {
+                  form.setValue('rate', rateInputText(selected.rateBsPerUsdE4), { shouldDirty: true })
+                }
+              }}
+            >
+              {availableRates.map((rate) => (
+                <option key={rate.id} value={String(rate.id)}>
+                  {rate.name} ({formatRateE4(rate.rateBsPerUsdE4)} Bs/USD)
+                </option>
+              ))}
+            </NativeSelect>
+          </div>
+        ) : null}
         <PaymentFields control={form.control} activeMethods={activeMethods} currency={currency} />
         {isTodayRateMissing ? (
           <p role="note" data-tone="warning" className="text-sm text-[var(--warning-foreground)]">

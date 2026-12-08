@@ -97,7 +97,7 @@ describe('listRates', () => {
     await listRates()
 
     expect(getState().rates).toHaveLength(SEED_RATE_COUNT)
-    expect(mockRatesOn(TODAY)).toEqual([{ date: TODAY, rateBsPerUsdE4: TODAY_RATE }])
+    expect(mockRatesOn(TODAY)).toEqual([{ id: 1, date: TODAY, name: 'Principal', rateBsPerUsdE4: TODAY_RATE  }])
   })
 
   it('no toca el mock cuando Rust responde con error', async () => {
@@ -127,7 +127,7 @@ describe('getRate', () => {
   it('devuelve la tasa de la fecha pedida enviando la clave date a get_rate', async () => {
     signInAs('lectura')
 
-    expect(await getRate(TODAY)).toEqual({ status: 'ok', data: { date: TODAY, rateBsPerUsdE4: TODAY_RATE } })
+    expect(await getRate(TODAY)).toEqual({ status: 'ok', data: { id: 1, date: TODAY, name: 'Principal', rateBsPerUsdE4: TODAY_RATE  } })
     expect(calls).toEqual([{ cmd: 'get_rate', args: { date: TODAY } }])
   })
 
@@ -145,7 +145,7 @@ describe('getRate', () => {
 
     await getRate(TODAY)
 
-    expect(mockRatesOn(TODAY)).toEqual([{ date: TODAY, rateBsPerUsdE4: TODAY_RATE }])
+    expect(mockRatesOn(TODAY)).toEqual([{ id: 1, date: TODAY, name: 'Principal', rateBsPerUsdE4: TODAY_RATE  }])
   })
 
   it('exige sesión', async () => {
@@ -179,9 +179,9 @@ describe('upsertRate', () => {
 
     const result = await upsertRate('2030-01-01', 400_000)
 
-    expect(result).toEqual({ status: 'ok', data: { date: '2030-01-01', rateBsPerUsdE4: 400_000 } })
+    expect(result).toEqual({ status: 'ok', data: { id: 8, date: '2030-01-01', name: 'Principal', rateBsPerUsdE4: 400_000  } })
     expect(getState().rates).toHaveLength(SEED_RATE_COUNT + 1)
-    expect(mockRatesOn('2030-01-01')).toEqual([{ date: '2030-01-01', rateBsPerUsdE4: 400_000 }])
+    expect(mockRatesOn('2030-01-01')).toEqual([{ id: 8, date: '2030-01-01', name: 'Principal', rateBsPerUsdE4: 400_000  }])
   })
 
   it('envía date y rateBsPerUsdE4 como argumentos de upsert_rate', async () => {
@@ -189,7 +189,7 @@ describe('upsertRate', () => {
 
     await upsertRate(TODAY, 370_000)
 
-    expect(calls).toEqual([{ cmd: 'upsert_rate', args: { date: TODAY, rateBsPerUsdE4: 370_000 } }])
+    expect(calls).toEqual([{ cmd: 'upsert_rate', args: { date: TODAY, name: null, rateBsPerUsdE4: 370_000 } }])
   })
 
   it('reemplaza la tasa de una fecha existente sin duplicar ni borrar', async () => {
@@ -198,7 +198,7 @@ describe('upsertRate', () => {
     await upsertRate(TODAY, 370_000)
 
     expect(getState().rates).toHaveLength(SEED_RATE_COUNT)
-    expect(mockRatesOn(TODAY)).toEqual([{ date: TODAY, rateBsPerUsdE4: 370_000 }])
+    expect(mockRatesOn(TODAY)).toEqual([{ id: 1, date: TODAY, name: 'Principal', rateBsPerUsdE4: 370_000  }])
   })
 
   it('repetir el mismo valor deja el mock con la misma tasa y sin filas nuevas', async () => {
@@ -206,7 +206,7 @@ describe('upsertRate', () => {
 
     const result = await upsertRate(TODAY, TODAY_RATE)
 
-    expect(result).toEqual({ status: 'ok', data: { date: TODAY, rateBsPerUsdE4: TODAY_RATE } })
+    expect(result).toEqual({ status: 'ok', data: { id: 1, date: TODAY, name: 'Principal', rateBsPerUsdE4: TODAY_RATE  } })
     expect(getState().rates).toHaveLength(SEED_RATE_COUNT)
   })
 
@@ -218,7 +218,7 @@ describe('upsertRate', () => {
     await upsertRate(TODAY, 370_000)
 
     expect(getState().rates).not.toBe(ratesBefore)
-    expect(todayRowBefore).toEqual({ date: TODAY, rateBsPerUsdE4: TODAY_RATE })
+    expect(todayRowBefore).toEqual({ id: 1, date: TODAY, name: 'Principal', rateBsPerUsdE4: TODAY_RATE  })
   })
 
   it('exige sesión', async () => {

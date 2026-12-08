@@ -23,6 +23,7 @@ export function RatesTable({ rates }: { rates: readonly ExchangeRate[] }) {
         <TableHeader>
           <TableRow>
             <TableHead scope="col">Fecha</TableHead>
+            <TableHead scope="col">Nombre</TableHead>
             <TableHead scope="col" className="text-right">
               Bs por USD
             </TableHead>
@@ -30,10 +31,11 @@ export function RatesTable({ rates }: { rates: readonly ExchangeRate[] }) {
         </TableHeader>
         <TableBody>
           {rates.map((rate) => (
-            <TableRow key={rate.date}>
+            <TableRow key={`${rate.date}-${rate.name}`}>
               <TableCell>
                 <time dateTime={rate.date}>{rate.date}</time>
               </TableCell>
+              <TableCell>{rate.name}</TableCell>
               <TableCell className="text-right tabular-nums">{formatRateE4(rate.rateBsPerUsdE4)}</TableCell>
             </TableRow>
           ))}

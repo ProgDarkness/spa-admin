@@ -27,16 +27,26 @@ const rateTextSchema = z.string().transform((text, context) => {
   return parsed
 })
 
+const INVALID_NAME_MESSAGE = 'Ingresa un nombre para la tasa (máximo 60 caracteres)'
+
+const nameSchema = z
+  .string()
+  .trim()
+  .min(1, INVALID_NAME_MESSAGE)
+  .max(60, INVALID_NAME_MESSAGE)
+  .default('Principal')
+
 export const rateFormFieldsSchema = z.object({
   date: dateSchema,
+  name: nameSchema,
   rateText: z.string().refine((text) => parseRateE4(text) !== null, INVALID_RATE_TEXT_MESSAGE),
 })
 
 export const rateFormSchema = z
-  .object({ date: dateSchema, rateText: rateTextSchema })
-  .transform(({ date, rateText }) => ({ date, rateBsPerUsdE4: rateText })) satisfies z.ZodType<
-  ExchangeRate,
-  { date: string; rateText: string }
+  .object({ date: dateSchema, name: nameSchema, rateText: rateTextSchema })
+  .transform(({ date, name, rateText }) => ({ date, name, rateBsPerUsdE4: rateText })) satisfies z.ZodType<
+  Omit<ExchangeRate, 'id'>,
+  { date: string; name: string; rateText: string }
 >
 
 export type RateFormValues = z.infer<typeof rateFormFieldsSchema>
