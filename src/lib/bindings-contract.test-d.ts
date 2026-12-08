@@ -246,11 +246,12 @@ describe('contrato de tipos entre bindings generados y model', () => {
   })
 
   it('los comandos de tasas de cambio exponen sus tipos', () => {
-    expectTypeOf<BindingsExchangeRate>().toEqualTypeOf<{ date: string; rateBsPerUsdE4: number }>()
+    expectTypeOf<BindingsExchangeRate>().toEqualTypeOf<{ id: number; date: string; name: string; rateBsPerUsdE4: number }>()
     expectTypeOf<ExchangeRate>().toEqualTypeOf<BindingsExchangeRate>()
     expectTypeOf(commands.getRate).parameter(0).toEqualTypeOf<string>()
     expectTypeOf(commands.upsertRate).parameter(0).toEqualTypeOf<string>()
-    expectTypeOf(commands.upsertRate).parameter(1).toEqualTypeOf<number>()
+    expectTypeOf(commands.upsertRate).parameter(1).toEqualTypeOf<string | null>()
+    expectTypeOf(commands.upsertRate).parameter(2).toEqualTypeOf<number>()
   })
 
   it('listAudit expone AuditQuery, AuditPage, AuditEntry y sus enums', () => {

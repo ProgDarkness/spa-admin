@@ -66,7 +66,7 @@ function methodRows(): PaymentMethodSummary[] {
   return [...active, { id: INACTIVE_METHOD, name: 'Cheque', active: false, createdAt: INSTANT, updatedAt: INSTANT }]
 }
 
-function install(seed: readonly PaymentSummary[] = [], rateRows: readonly ExchangeRate[] = [{ date: TODAY, rateBsPerUsdE4: DAY_RATE }]) {
+function install(seed: readonly PaymentSummary[] = [], rateRows: readonly ExchangeRate[] = [{ id: 1, date: TODAY, name: 'Principal', rateBsPerUsdE4: DAY_RATE  }]) {
   appointments = createSharedRows<AppointmentSummary>(SEED.appointments)
   methods = createSharedRows(methodRows())
   rates = createSharedRows(rateRows)
@@ -240,8 +240,8 @@ describe('createPayment', () => {
 
   it('solo la tasa del día del pago cuenta como valor por defecto', async () => {
     install([], [
-      { date: '2026-11-11', rateBsPerUsdE4: DAY_RATE },
-      { date: '2026-11-13', rateBsPerUsdE4: DAY_RATE },
+      { id: 1, date: '2026-11-11', name: 'Principal', rateBsPerUsdE4: DAY_RATE  },
+      { id: 1, date: '2026-11-13', name: 'Principal', rateBsPerUsdE4: DAY_RATE  },
     ])
 
     expect(await failureOf(() => commands.createPayment(ves(182_500, null)))).toBe('rateMissing:rateBsPerUsdE4')
@@ -249,7 +249,7 @@ describe('createPayment', () => {
 
   it('corregir la tasa después no altera un pago guardado', async () => {
     const created = await pay(ves(182_500, null))
-    rates.write([{ date: TODAY, rateBsPerUsdE4: 500_000 }])
+    rates.write([{ id: 1, date: TODAY, name: 'Principal', rateBsPerUsdE4: 500_000  }])
 
     const listed = published.read()
 

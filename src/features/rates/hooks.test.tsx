@@ -75,7 +75,7 @@ describe('useUpsertRate', () => {
     await waitFor(() => expect(result.current.rates.isSuccess).toBe(true))
 
     await act(async () => {
-      await result.current.upsert.mutateAsync({ id: 1, date: '2026-12-01', name: 'Principal', rateBsPerUsdE4: 380000  })
+      await result.current.upsert.mutateAsync({ date: '2026-12-01', name: 'Principal', rateBsPerUsdE4: 380000  })
     })
 
     await waitFor(() =>
@@ -89,7 +89,7 @@ describe('useUpsertRate', () => {
     const { wrapper } = setup()
     const upsert = renderHook(() => useUpsertRate(), { wrapper })
 
-    await expect(upsert.result.current.mutateAsync({ id: 1, date: '2026-12-01', name: 'Principal', rateBsPerUsdE4: 380000  })).rejects.toThrow(
+    await expect(upsert.result.current.mutateAsync({ date: '2026-12-01', name: 'Principal', rateBsPerUsdE4: 380000  })).rejects.toThrow(
       'No tienes permiso para esta acción',
     )
   })

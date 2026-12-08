@@ -47,7 +47,7 @@ describe('autorización', () => {
     const outcomes = [
       await commands.listRates(),
       await commands.getRate(TODAY),
-      await commands.upsertRate(TODAY, TODAY_RATE),
+      await commands.upsertRate(TODAY, null, TODAY_RATE),
     ]
 
     outcomes.forEach((outcome) => expect(outcome).toMatchObject({ status: 'error', error: { code: 'unauthenticated' } }))
@@ -70,7 +70,7 @@ describe('autorización', () => {
   it('escribir exige rates.manage y no cambia nada con payments.read ni payments.write', async () => {
     session = userWith('payments.read', 'payments.write')
 
-    const outcome = await commands.upsertRate(TODAY, 999_999)
+    const outcome = await commands.upsertRate(TODAY, null, 999_999)
 
     expect(outcome).toMatchObject({ status: 'error', error: { code: 'forbidden' } })
     session = userWith('rates.manage')
@@ -80,7 +80,7 @@ describe('autorización', () => {
   it('autoriza antes de validar', async () => {
     session = userWith('payments.read')
 
-    expect(await commands.upsertRate('hoy', 0)).toMatchObject({ status: 'error', error: { code: 'forbidden' } })
+    expect(await commands.upsertRate('hoy', null, 0)).toMatchObject({ status: 'error', error: { code: 'forbidden' } })
   })
 })
 
@@ -95,8 +95,8 @@ describe('listRates', () => {
   })
 
   it('mantiene el orden descendente tras insertar una fecha intermedia y una futura', async () => {
-    await commands.upsertRate('2026-11-09', 111)
-    await commands.upsertRate(NEW_DATE, 222)
+    await commands.upsertRate('2026-11-09', null, 111)
+    await commands.upsertRate(NEW_DATE, null, 222)
 
     const dates = await listedDates()
 
@@ -139,41 +139,41 @@ describe('upsertRate: fecha', () => {
   it.each(['hoy', '', '2026-02-31', '2026-13-45', '1999-12-31', '2100-01-01', '2026-1-1', '2026-11-12T09:00', ' 2026-11-12'])(
     'rechaza la fecha %j con validation date y no escribe',
     async (date) => {
-      expect(await commands.upsertRate(date, 100)).toMatchObject(validation('date'))
+      expect(await commands.upsertRate(date, null, 100)).toMatchObject(validation('date'))
       expect(await listedDates()).toHaveLength(SEED_RATE_COUNT)
     },
   )
 
   it.each(['2000-01-01', '2099-12-31', '2028-02-29', '2000-02-29'])('acepta la fecha límite o bisiesta %s', async (date) => {
-    expect(await commands.upsertRate(date, 100)).toEqual({ status: 'ok', data: { date, rateBsPerUsdE4: 100 } })
+    expect(await commands.upsertRate(date, null, 100)).toEqual({ status: 'ok', data: { date, rateBsPerUsdE4: 100 } })
   })
 
   it.each(['2027-02-29', '2026-02-29', '2000-02-30', '2028-02-30', '2026-04-31', '2026-00-10', '2026-01-00'])(
     'rechaza la fecha inexistente %s',
     async (date) => {
-      expect(await commands.upsertRate(date, 100)).toMatchObject(validation('date'))
+      expect(await commands.upsertRate(date, null, 100)).toMatchObject(validation('date'))
     },
   )
 
   it('valida la fecha antes que la tasa', async () => {
-    expect(await commands.upsertRate('2026-02-31', 0)).toMatchObject(validation('date'))
+    expect(await commands.upsertRate('2026-02-31', null, 0)).toMatchObject(validation('date'))
   })
 })
 
 describe('upsertRate: tasa', () => {
   it.each([0, -1, MAX_RATE_E4 + 1])('rechaza la tasa %s con validation rateBsPerUsdE4', async (rate) => {
-    expect(await commands.upsertRate(TODAY, rate)).toMatchObject(validation('rateBsPerUsdE4'))
+    expect(await commands.upsertRate(TODAY, null, rate)).toMatchObject(validation('rateBsPerUsdE4'))
     expect(await commands.getRate(TODAY)).toEqual({ status: 'ok', data: { date: TODAY, rateBsPerUsdE4: TODAY_RATE } })
   })
 
   it.each([1, MAX_RATE_E4])('acepta la tasa límite %s', async (rate) => {
-    expect(await commands.upsertRate(NEW_DATE, rate)).toEqual({ status: 'ok', data: { date: NEW_DATE, rateBsPerUsdE4: rate } })
+    expect(await commands.upsertRate(NEW_DATE, null, rate)).toEqual({ status: 'ok', data: { date: NEW_DATE, rateBsPerUsdE4: rate } })
   })
 
   it.each([[1.5], [Number.NaN], ['36'], [null], [undefined]])(
     'la tasa %j que Rust rechazaría al deserializar un i64 se simula como fallo del canal',
     async (rate) => {
-      const outcome = await settle(() => commands.upsertRate(TODAY, rate as never))
+      const outcome = await settle(() => commands.upsertRate(TODAY, null, rate as never))
 
       expect(outcome).toMatchObject({ status: 'error', error: { code: 'internal' } })
     },
@@ -182,7 +182,7 @@ describe('upsertRate: tasa', () => {
 
 describe('upsertRate: crear, actualizar y repetir', () => {
   it('una fecha nueva crea la tasa', async () => {
-    const created = await commands.upsertRate(NEW_DATE, 400_000)
+    const created = await commands.upsertRate(NEW_DATE, null, 400_000)
 
     expect(created).toEqual({ status: 'ok', data: { date: NEW_DATE, rateBsPerUsdE4: 400_000 } })
     expect(await listedDates()).toHaveLength(SEED_RATE_COUNT + 1)
@@ -190,7 +190,7 @@ describe('upsertRate: crear, actualizar y repetir', () => {
   })
 
   it('una fecha existente con otro valor actualiza sin duplicar filas', async () => {
-    const updated = await commands.upsertRate(TODAY, 370_000)
+    const updated = await commands.upsertRate(TODAY, null, 370_000)
 
     expect(updated).toEqual({ status: 'ok', data: { date: TODAY, rateBsPerUsdE4: 370_000 } })
     expect(await listedDates()).toHaveLength(SEED_RATE_COUNT)
@@ -200,7 +200,7 @@ describe('upsertRate: crear, actualizar y repetir', () => {
   it('repetir el mismo valor devuelve la tasa existente y deja el listado idéntico', async () => {
     const before = await commands.listRates()
 
-    const same = await commands.upsertRate(TODAY, TODAY_RATE)
+    const same = await commands.upsertRate(TODAY, null, TODAY_RATE)
 
     expect(same).toEqual({ status: 'ok', data: { date: TODAY, rateBsPerUsdE4: TODAY_RATE } })
     expect(await commands.listRates()).toEqual(before)
@@ -237,7 +237,7 @@ describe('sin borrado y enrutamiento', () => {
 
   it('el estado es propio de cada instancia y no muta el seed recibido', async () => {
     const other = createRatesIpcBackend(failWhenUnrouted, { session: () => session, rates: SEED.rates })
-    await commands.upsertRate(NEW_DATE, 1)
+    await commands.upsertRate(NEW_DATE, null, 1)
 
     expect(other('list_rates', undefined)).toHaveLength(SEED_RATE_COUNT)
     expect(SEED.rates).toHaveLength(SEED_RATE_COUNT)
@@ -250,8 +250,8 @@ describe('filas compartidas', () => {
     mockIPC(createRatesIpcBackend(failWhenUnrouted, { session: () => session, rates: SEED.rates, shared }))
     expect(shared.read()).toHaveLength(SEED_RATE_COUNT)
 
-    await commands.upsertRate(NEW_DATE, 7)
-    await commands.upsertRate(TODAY, 1)
+    await commands.upsertRate(NEW_DATE, null, 7)
+    await commands.upsertRate(TODAY, null, 1)
 
     expect(shared.read()).toHaveLength(SEED_RATE_COUNT + 1)
     expect(shared.read().find((row) => row.date === TODAY)?.rateBsPerUsdE4).toBe(1)

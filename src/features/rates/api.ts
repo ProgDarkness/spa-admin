@@ -34,7 +34,7 @@ export function listRates(): Promise<Result<ExchangeRate[]>> {
 }
 
 export function listRatesByDate(date: LocalDate): Promise<Result<ExchangeRate[]>> {
-  return callBackend(() => commands.listRatesByDate(date))
+  return callBackend(() => commands.listRatesByDate(date), () => {})
 }
 
 export function getRate(date: LocalDate): Promise<Result<ExchangeRate | null>> {
