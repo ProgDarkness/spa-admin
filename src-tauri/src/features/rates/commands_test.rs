@@ -113,6 +113,7 @@ fn call_get(fixture: &Fixture, date: &str) -> Result<Option<ExchangeRate>, AppEr
 fn call_upsert(fixture: &Fixture, date: &str, value: i64) -> Result<ExchangeRate, AppError> {
     upsert_rate(
         date.to_string(),
+        None,
         value,
         fixture.app.state(),
         fixture.app.state(),
@@ -493,7 +494,9 @@ fn past_idle_beat() -> Beat {
 fn run_in_transaction(fixture: &Fixture, beat: Beat) -> Result<(), AppError> {
     let session: tauri::State<'_, SessionState> = fixture.app.state();
     database(fixture)
-        .with_tx(|tx| upsert_rate_in_transaction(tx, &session, beat, DATE, 370_000).map(|_| ()))
+        .with_tx(|tx| {
+            upsert_rate_in_transaction(tx, &session, beat, DATE, None, 370_000).map(|_| ())
+        })
         .map_err(AppError::from)
 }
 

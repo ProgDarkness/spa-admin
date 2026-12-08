@@ -7,6 +7,8 @@ use crate::features::auth::service::AuthError;
 use crate::features::named_records::RecordFailure;
 
 pub const MAX_RATE_E4: i64 = 100_000_000_000;
+pub const MAX_RATE_NAME_LENGTH: usize = 60;
+pub const DEFAULT_RATE_NAME: &str = "Principal";
 
 const DATE_LENGTH: usize = 10;
 const FIRST_RATE_YEAR: u32 = 2000;
@@ -16,7 +18,9 @@ const MONTHS_IN_YEAR: u32 = 12;
 #[derive(Serialize, specta::Type, Clone, Debug, PartialEq, Eq)]
 #[serde(rename_all = "camelCase")]
 pub struct ExchangeRate {
+    pub id: i64,
     pub date: String,
+    pub name: String,
     pub rate_bs_per_usd_e4: i64,
 }
 

@@ -42,7 +42,7 @@ fn run<T>(
 
 fn save(fixture: &Fixture, date: &str, value: i64) -> Result<ExchangeRate, RatesError> {
     run(fixture, |conn| {
-        upsert_rate(conn, fixture.actor, date, value)
+        upsert_rate(conn, fixture.actor, date, None, value)
     })
 }
 
@@ -99,12 +99,14 @@ fn saving_a_new_date_creates_the_rate_and_audits_a_create_on_the_exchange_rate_e
     assert_eq!(rows[0].actor_user_id, Some(fixture.actor));
     assert_eq!(
         diff_of(&rows[0]),
-        json!({ "date": "2026-11-12", "rateBsPerUsdE4": 365_000 })
+        json!({ "date": "2026-11-12", "name": "Principal", "rateBsPerUsdE4": 365_000 })
     );
     assert_eq!(
         saved,
         ExchangeRate {
+            id: saved.id,
             date: "2026-11-12".into(),
+            name: "Principal".into(),
             rate_bs_per_usd_e4: 365_000
         }
     );
@@ -156,6 +158,7 @@ fn saving_an_existing_date_with_another_value_updates_it_with_a_before_after_dif
         diff_of(&rows[1]),
         json!({
             "date": "2026-11-12",
+            "name": "Principal",
             "rateBsPerUsdE4": { "before": 365_000, "after": 370_000 }
         })
     );
@@ -177,6 +180,7 @@ fn auditing_a_past_rate_names_the_date_in_create_and_update() {
         diff_of(&rows[1]),
         json!({
             "date": "2026-01-05",
+            "name": "Principal",
             "rateBsPerUsdE4": { "before": 365_000, "after": 370_000 }
         })
     );
@@ -365,7 +369,7 @@ fn a_foreign_key_failure_on_the_actor_is_a_database_error_without_side_effects()
     let fixture = fixture();
 
     let error = run(&fixture, |conn| {
-        upsert_rate(conn, 9999, "2026-11-12", 365_000)
+        upsert_rate(conn, 9999, "2026-11-12", None, 365_000)
     })
     .unwrap_err();
 

@@ -131,7 +131,9 @@ function buildPaymentMethods(): PaymentMethod[] {
 
 function buildRates(today: LocalDate): ExchangeRate[] {
   return Array.from({ length: RATE_HISTORY_DAYS }, (_, daysAgo) => ({
+    id: daysAgo + 1,
     date: addDays(today, -daysAgo),
+    name: 'Principal',
     rateBsPerUsdE4: SEED_RATE_E4 - daysAgo * RATE_STEP_E4,
   }))
 }

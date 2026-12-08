@@ -12,7 +12,9 @@ fn max_rate_matches_the_frontend_limit() {
 #[test]
 fn exchange_rate_serializes_in_camel_case() {
     let rate = ExchangeRate {
+        id: 1,
         date: "2026-11-12".into(),
+        name: "BCV".into(),
         rate_bs_per_usd_e4: 365_000,
     };
 
@@ -20,7 +22,7 @@ fn exchange_rate_serializes_in_camel_case() {
 
     assert_eq!(
         json,
-        serde_json::json!({"date": "2026-11-12", "rateBsPerUsdE4": 365000})
+        serde_json::json!({"id": 1, "date": "2026-11-12", "name": "BCV", "rateBsPerUsdE4": 365000})
     );
 }
 

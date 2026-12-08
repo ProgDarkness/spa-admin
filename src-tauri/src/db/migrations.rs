@@ -4,7 +4,7 @@ use super::DbError;
 
 pub(super) type Migration = (u32, &'static str);
 
-const MIGRATIONS: [Migration; 12] = [
+const MIGRATIONS: [Migration; 13] = [
     (1, include_str!("migrations/0001_auth.sql")),
     (2, include_str!("migrations/0002_username_nocase.sql")),
     (3, include_str!("migrations/0003_audit_log.sql")),
@@ -17,6 +17,7 @@ const MIGRATIONS: [Migration; 12] = [
     (10, include_str!("migrations/0010_clients.sql")),
     (11, include_str!("migrations/0011_appointments.sql")),
     (12, include_str!("migrations/0012_appointment_payments.sql")),
+    (13, include_str!("migrations/0013_multiple_exchange_rates.sql")),
 ];
 
 pub fn migrate(conn: &mut Connection) -> Result<(), DbError> {
