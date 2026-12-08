@@ -6,6 +6,7 @@ pub mod errors;
 pub mod format;
 pub(crate) mod fs_retry;
 pub(crate) mod leftovers;
+pub mod merge;
 pub mod model;
 pub mod naming;
 pub mod recovery;
