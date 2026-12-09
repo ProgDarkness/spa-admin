@@ -4,7 +4,7 @@ export const SEED_REFERENCE_DATE = '2026-11-12'
 const RESOURCE_IDENTITY_KEYS = ['id', 'name', 'kind', 'active']
 const SERVICE_IDENTITY_KEYS = ['id', 'name']
 const PAYMENT_METHOD_IDENTITY_KEYS = ['id', 'name', 'active']
-const RATE_IDENTITY_KEYS = ['date', 'rateBsPerUsdE4']
+const RATE_IDENTITY_KEYS = ['id', 'date', 'name', 'rateBsPerUsdE4']
 const APPOINTMENT_IDENTITY_KEYS = [
   'id',
   'clientId',

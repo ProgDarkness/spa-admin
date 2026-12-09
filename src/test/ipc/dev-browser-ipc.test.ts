@@ -181,6 +181,7 @@ describe('installDevBrowserIpc', () => {
 
   it('una reinstalación con el store ya sembrado conserva las citas creadas', async () => {
     vi.stubEnv('NODE_ENV', 'development')
+    freezeDate(`${SEED_REFERENCE_DATE}T09:00`)
     installDevBrowserIpc()
     await invoke('login', OWNER_CREDENTIALS)
     const created = (await invoke('create_appointment', {

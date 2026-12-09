@@ -7,7 +7,7 @@ import type { SessionUser } from '@/lib/model'
 import { createRatesIpcBackend } from './rates-backend'
 
 const MANAGER: SessionUser = { id: 1, username: 'dueña', roleName: 'Propietaria', permissions: ['rates.manage'] }
-const RATE_KEYS = ['date', 'rateBsPerUsdE4']
+const RATE_KEYS = ['date', 'id', 'name', 'rateBsPerUsdE4']
 const ERROR_KEYS = ['code', 'entityIds', 'field', 'message']
 const BINDINGS_ERROR_CODES: readonly AppErrorCode[] = [
   'invalidCredentials',
@@ -55,7 +55,7 @@ describe('paridad de forma con los bindings generados', () => {
     expect(invoked.map((call) => [call.cmd, call.args === undefined ? [] : Object.keys(call.args as object)])).toEqual([
       ['list_rates', []],
       ['get_rate', ['date']],
-      ['upsert_rate', ['date', 'rateBsPerUsdE4']],
+      ['upsert_rate', ['date', 'name', 'rateBsPerUsdE4']],
     ])
   })
 

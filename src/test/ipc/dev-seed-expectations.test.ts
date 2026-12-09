@@ -114,10 +114,10 @@ describe('paymentMethodIdentitiesOf', () => {
 })
 
 describe('rateIdentitiesOf', () => {
-  it('conserva solo date y rateBsPerUsdE4 de cada fila', () => {
-    const rows = [{ date: '2026-11-12', rateBsPerUsdE4: 365000, extra: 1 }]
+  it('conserva id, date, name y rateBsPerUsdE4 de cada fila', () => {
+    const rows = [{ id: 1, date: '2026-11-12', name: 'Principal', rateBsPerUsdE4: 365000, extra: 1 }]
 
-    expect(rateIdentitiesOf(rows)).toEqual([{ date: '2026-11-12', rateBsPerUsdE4: 365000 }])
+    expect(rateIdentitiesOf(rows)).toEqual([{ id: 1, date: '2026-11-12', name: 'Principal', rateBsPerUsdE4: 365000 }])
   })
 
   it('devuelve vacío si lo recibido no es un arreglo', () => {
@@ -128,7 +128,7 @@ describe('rateIdentitiesOf', () => {
 describe('esperados del seed de desarrollo', () => {
   it('las tasas esperadas son siete días hasta la fecha de referencia, en orden descendente', () => {
     expect(EXPECTED_DEV_RATES).toHaveLength(7)
-    expect(EXPECTED_DEV_RATES[0]).toEqual({ date: '2026-11-12', rateBsPerUsdE4: 365000 })
+    expect(EXPECTED_DEV_RATES[0]).toEqual({ id: 1, date: '2026-11-12', name: 'Principal', rateBsPerUsdE4: 365000 })
     expect(EXPECTED_DEV_RATES.map((rate) => rate.date)).toEqual(
       EXPECTED_DEV_RATES.map((rate) => rate.date).toSorted().toReversed(),
     )

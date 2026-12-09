@@ -4,6 +4,7 @@ import { fireEvent, screen, waitFor, within } from '@testing-library/react'
 import { beforeEach, describe, expect, it } from 'vitest'
 import { resetStore } from '@/lib/mock/store'
 import { freezeDate } from '@/test/clock'
+import { installDevIpc } from '@/test/dev-ipc'
 import { signInAs } from '@/test/session'
 import { renderWithProviders } from '@/test/render'
 import MetricsPage from './page'
@@ -11,6 +12,7 @@ import MetricsPage from './page'
 beforeEach(() => {
   freezeDate('2026-11-12T09:00')
   resetStore()
+  installDevIpc()
 })
 
 function valueOf(label: string): string {

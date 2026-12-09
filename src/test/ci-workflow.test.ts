@@ -370,11 +370,14 @@ describe('ci workflow', () => {
         'RUSTSEC-2026-0370',
         'RUSTSEC-2026-0371',
         'RUSTSEC-2026-0372',
+        'RUSTSEC-2026-0649',
+        'RUSTSEC-2026-0650',
+        'RUSTSEC-2026-0659',
       ])
     })
     it('gives every ignore a non-trivial reason', () => {
       const entries = denyToml.match(/\{[^{}]*id\s*=\s*"RUSTSEC-[^{}]*\}/g) ?? []
-      expect(entries.length).toBe(5)
+      expect(entries.length).toBe(8)
       for (const e of entries) expect(/reason\s*=\s*"[^"]{20,}"/.test(e)).toBe(true)
     })
     it('allows only crates.io as a source and has no comments', () => {

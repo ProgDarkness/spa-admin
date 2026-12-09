@@ -74,7 +74,7 @@ describe('autorización', () => {
 
     expect(outcome).toMatchObject({ status: 'error', error: { code: 'forbidden' } })
     session = userWith('rates.manage')
-    expect(await commands.getRate(TODAY)).toEqual({ status: 'ok', data: { date: TODAY, rateBsPerUsdE4: TODAY_RATE } })
+    expect(await commands.getRate(TODAY)).toEqual({ status: 'ok', data: { id: expect.any(Number), date: TODAY, name: 'Principal', rateBsPerUsdE4: TODAY_RATE  } })
   })
 
   it('autoriza antes de validar', async () => {
@@ -108,7 +108,7 @@ describe('listRates', () => {
   it('entrega objetos con exactamente date y rateBsPerUsdE4', async () => {
     const listed = await commands.listRates()
 
-    expect(listed.status === 'ok' && listed.data.every((rate) => Object.keys(rate).sort().join() === 'date,rateBsPerUsdE4')).toBe(
+    expect(listed.status === 'ok' && listed.data.every((rate) => Object.keys(rate).sort().join() === 'date,id,name,rateBsPerUsdE4')).toBe(
       true,
     )
   })
@@ -116,7 +116,7 @@ describe('listRates', () => {
 
 describe('getRate', () => {
   it('devuelve la tasa de la fecha pedida', async () => {
-    expect(await commands.getRate(TODAY)).toEqual({ status: 'ok', data: { date: TODAY, rateBsPerUsdE4: TODAY_RATE } })
+    expect(await commands.getRate(TODAY)).toEqual({ status: 'ok', data: { id: expect.any(Number), date: TODAY, name: 'Principal', rateBsPerUsdE4: TODAY_RATE  } })
   })
 
   it.each(['2000-01-01', '2099-12-31', '2028-02-29'])('acepta la fecha límite o bisiesta %s sin tasa guardada', async (date) => {
@@ -145,7 +145,7 @@ describe('upsertRate: fecha', () => {
   )
 
   it.each(['2000-01-01', '2099-12-31', '2028-02-29', '2000-02-29'])('acepta la fecha límite o bisiesta %s', async (date) => {
-    expect(await commands.upsertRate(date, null, 100)).toEqual({ status: 'ok', data: { date, rateBsPerUsdE4: 100 } })
+    expect(await commands.upsertRate(date, null, 100)).toEqual({ status: 'ok', data: { id: expect.any(Number), date, name: 'Principal', rateBsPerUsdE4: 100 } })
   })
 
   it.each(['2027-02-29', '2026-02-29', '2000-02-30', '2028-02-30', '2026-04-31', '2026-00-10', '2026-01-00'])(
@@ -163,11 +163,11 @@ describe('upsertRate: fecha', () => {
 describe('upsertRate: tasa', () => {
   it.each([0, -1, MAX_RATE_E4 + 1])('rechaza la tasa %s con validation rateBsPerUsdE4', async (rate) => {
     expect(await commands.upsertRate(TODAY, null, rate)).toMatchObject(validation('rateBsPerUsdE4'))
-    expect(await commands.getRate(TODAY)).toEqual({ status: 'ok', data: { date: TODAY, rateBsPerUsdE4: TODAY_RATE } })
+    expect(await commands.getRate(TODAY)).toEqual({ status: 'ok', data: { id: expect.any(Number), date: TODAY, name: 'Principal', rateBsPerUsdE4: TODAY_RATE  } })
   })
 
   it.each([1, MAX_RATE_E4])('acepta la tasa límite %s', async (rate) => {
-    expect(await commands.upsertRate(NEW_DATE, null, rate)).toEqual({ status: 'ok', data: { date: NEW_DATE, rateBsPerUsdE4: rate } })
+    expect(await commands.upsertRate(NEW_DATE, null, rate)).toEqual({ status: 'ok', data: { id: expect.any(Number), date: NEW_DATE, name: 'Principal', rateBsPerUsdE4: rate  } })
   })
 
   it.each([[1.5], [Number.NaN], ['36'], [null], [undefined]])(
@@ -184,7 +184,7 @@ describe('upsertRate: crear, actualizar y repetir', () => {
   it('una fecha nueva crea la tasa', async () => {
     const created = await commands.upsertRate(NEW_DATE, null, 400_000)
 
-    expect(created).toEqual({ status: 'ok', data: { date: NEW_DATE, rateBsPerUsdE4: 400_000 } })
+    expect(created).toEqual({ status: 'ok', data: { id: expect.any(Number), date: NEW_DATE, name: 'Principal', rateBsPerUsdE4: 400_000  } })
     expect(await listedDates()).toHaveLength(SEED_RATE_COUNT + 1)
     expect(await commands.getRate(NEW_DATE)).toEqual(created)
   })
@@ -192,7 +192,7 @@ describe('upsertRate: crear, actualizar y repetir', () => {
   it('una fecha existente con otro valor actualiza sin duplicar filas', async () => {
     const updated = await commands.upsertRate(TODAY, null, 370_000)
 
-    expect(updated).toEqual({ status: 'ok', data: { date: TODAY, rateBsPerUsdE4: 370_000 } })
+    expect(updated).toEqual({ status: 'ok', data: { id: expect.any(Number), date: TODAY, name: 'Principal', rateBsPerUsdE4: 370_000  } })
     expect(await listedDates()).toHaveLength(SEED_RATE_COUNT)
     expect(await commands.getRate(TODAY)).toEqual(updated)
   })
@@ -202,7 +202,7 @@ describe('upsertRate: crear, actualizar y repetir', () => {
 
     const same = await commands.upsertRate(TODAY, null, TODAY_RATE)
 
-    expect(same).toEqual({ status: 'ok', data: { date: TODAY, rateBsPerUsdE4: TODAY_RATE } })
+    expect(same).toEqual({ status: 'ok', data: { id: expect.any(Number), date: TODAY, name: 'Principal', rateBsPerUsdE4: TODAY_RATE  } })
     expect(await commands.listRates()).toEqual(before)
   })
 })
