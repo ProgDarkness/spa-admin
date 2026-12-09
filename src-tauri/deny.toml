@@ -5,6 +5,9 @@ ignore = [
   { id = "RUSTSEC-2026-0371", reason = "zbus_names unmaintained; reached through keyring, secret-service and zbus; no safe upgrade until keyring-core migrates to zbus 6, then revisit" },
   { id = "RUSTSEC-2026-0370", reason = "zvariant unmaintained; reached through keyring, secret-service and zbus; no safe upgrade until keyring-core migrates to zbus 6, then revisit" },
   { id = "RUSTSEC-2026-0372", reason = "zvariant_derive unmaintained; reached through keyring, secret-service and zbus; no safe upgrade until keyring-core migrates to zbus 6, then revisit" },
+  { id = "RUSTSEC-2026-0649", reason = "serde_json RawValue validation; no patched release available yet" },
+  { id = "RUSTSEC-2026-0650", reason = "serde_json Value stack overflow; no patched release available yet" },
+  { id = "RUSTSEC-2026-0659", reason = "serde_json bool map key error message; no patched release available yet" },
 ]
 
 [licenses]
