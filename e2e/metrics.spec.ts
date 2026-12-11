@@ -56,7 +56,7 @@ const NOVEMBER_COUNTERS: Counters = {
   cancelled: 1,
   noShow: 1,
 }
-const NOVEMBER_REVENUE: Amounts = { USD: '80,00', VES: '730,00' }
+const NOVEMBER_REVENUE: Amounts = { USD: '100,00', VES: '730,00' }
 const NOVEMBER_NON_COMPLETED: Amounts = { USD: '15,00', VES: '0,00' }
 const NO_AMOUNTS: Amounts = { USD: '0,00', VES: '0,00' }
 const OCTOBER_COUNTERS: Counters = {
@@ -68,7 +68,7 @@ const OCTOBER_COUNTERS: Counters = {
   cancelled: 1,
   noShow: 1,
 }
-const OCTOBER_REVENUE: Amounts = { USD: '205,00', VES: '2.555,00' }
+const OCTOBER_REVENUE: Amounts = { USD: '275,00', VES: '2.555,00' }
 const OCTOBER_NON_COMPLETED: Amounts = { USD: '0,00', VES: '0,00' }
 
 function draft(client: string, time: string): AppointmentDraft {
@@ -179,7 +179,7 @@ test.describe('propietaria: métricas del mes', () => {
       newClients: 1,
       recurringClients: 2,
       appointments: { scheduled: 2, inProgress: 1, completed: 3, cancelled: 1, noShow: 1 },
-      revenueByCurrency: { USD: 8_000, VES: 73_000 },
+      revenueByCurrency: { USD: 10_000, VES: 73_000 },
       collectedOnNonCompletedByCurrency: { USD: 1_500, VES: 0 },
       pendingByCurrency: { USD: 0, VES: 0 },
     })
@@ -208,12 +208,12 @@ test.describe('propietaria: métricas del mes', () => {
         page,
         NOVEMBER,
         scenario.counters,
-        { USD: '100,00', VES: '1.277,50' },
+        { USD: '135,00', VES: '2.007,50' },
         NOVEMBER_NON_COMPLETED,
         NO_AMOUNTS,
       )
       expect(await monthlyMetrics(page, NOVEMBER)).toMatchObject({
-        revenueByCurrency: { USD: 10_000, VES: 127_750 },
+        revenueByCurrency: { USD: 13_500, VES: 200_750 },
         newClients: scenario.counters.newClients,
         recurringClients: scenario.counters.recurringClients,
       })
@@ -234,7 +234,7 @@ test.describe('propietaria: métricas del mes', () => {
       NOVEMBER,
       { ...NOVEMBER_COUNTERS, cancelled: 2 },
       NOVEMBER_REVENUE,
-      { USD: '20,00', VES: '0,00' },
+      { USD: '20,00', VES: '182,50' },
       NO_AMOUNTS,
     )
   })
@@ -252,7 +252,7 @@ test.describe('propietaria: métricas del mes', () => {
       { ...NOVEMBER_COUNTERS, scheduled: 3 },
       NOVEMBER_REVENUE,
       NOVEMBER_NON_COMPLETED,
-      { USD: '5,00', VES: '0,00' },
+      { USD: '5,00', VES: '182,50' },
     )
   })
 
@@ -265,7 +265,7 @@ test.describe('propietaria: métricas del mes', () => {
 
     await openMetrics(page)
 
-    await expectMonth(page, NOVEMBER, NOVEMBER_COUNTERS, { USD: '60,00', VES: '730,00' }, NOVEMBER_NON_COMPLETED, NO_AMOUNTS)
+    await expectMonth(page, NOVEMBER, NOVEMBER_COUNTERS, { USD: '80,00', VES: '730,00' }, NOVEMBER_NON_COMPLETED, NO_AMOUNTS)
   })
 
   test('un pago cobrado en otro mes cuenta en el mes de la cita y no en el del cobro', async ({ page }) => {
@@ -286,10 +286,10 @@ test.describe('propietaria: métricas del mes', () => {
     )
 
     await page.getByRole('button', { name: 'Mes anterior' }).click()
-    await expectMonth(page, NOVEMBER, NOVEMBER_COUNTERS, { USD: '90,00', VES: '730,00' }, NOVEMBER_NON_COMPLETED, NO_AMOUNTS)
+    await expectMonth(page, NOVEMBER, NOVEMBER_COUNTERS, { USD: '110,00', VES: '730,00' }, NOVEMBER_NON_COMPLETED, NO_AMOUNTS)
 
     await page.getByRole('button', { name: 'Mes anterior' }).click()
-    await expectMonth(page, OCTOBER, OCTOBER_COUNTERS, { USD: '210,00', VES: '2.555,00' }, OCTOBER_NON_COMPLETED, NO_AMOUNTS)
+    await expectMonth(page, OCTOBER, OCTOBER_COUNTERS, { USD: '280,00', VES: '2.555,00' }, OCTOBER_NON_COMPLETED, NO_AMOUNTS)
   })
 
   test('los botones de mes navegan entre meses con totales distintos y se deshabilitan en los extremos', async ({ page }) => {
