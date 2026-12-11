@@ -57,7 +57,15 @@ function amountsOf(entries: readonly ClientHistoryEntry[], statuses: readonly Ap
     .filter((entry) => statuses.includes(entry.status))
     .flatMap((entry) => entry.payments)
     .filter((payment) => payment.voidedAt === null)
-    .reduce((totals, payment) => ({ ...totals, [payment.currency]: addSafely(totals[payment.currency], payment.amountCents) }), emptyAmounts())
+    .reduce((totals, payment) => {
+      if (payment.currency === 'EUR') {
+        return {
+          USD: addSafely(totals.USD, payment.usdEquivalentCents),
+          VES: addSafely(totals.VES, payment.vesEquivalentCents),
+        }
+      }
+      return { ...totals, [payment.currency]: addSafely(totals[payment.currency], payment.amountCents) }
+    }, emptyAmounts())
 }
 
 function vesEquivalentOfCompleted(entries: readonly ClientHistoryEntry[]): number {

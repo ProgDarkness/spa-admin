@@ -8,7 +8,7 @@ import type {
 } from '@/lib/bindings'
 import { dateOf, toLocalDateTime } from '@/lib/datetime'
 import type { SessionUser } from '@/lib/model'
-import { MAX_AMOUNT_CENTS, MAX_RATE_E4, usdEquivalentCents } from '@/lib/money'
+import { MAX_AMOUNT_CENTS, MAX_RATE_E4, usdEquivalentCents, vesEquivalentCents } from '@/lib/money'
 import { countCodePoints, hasDisallowedTextCharacter, trimUnicodeWhitespace } from '@/lib/text'
 import type { IpcBackend } from './auth-backend'
 import {
@@ -111,18 +111,35 @@ export function createPaymentsIpcBackend(next: IpcBackend, options: PaymentsBack
   }
 
   function rateFor(input: PaymentInput, today: string): number | null {
-    if (input.currency === 'USD') return null
     if (input.rateBsPerUsdE4 !== null) return input.rateBsPerUsdE4
+    if (input.currency === 'USD') return null
     const dayRate = options.rates.read().find((row) => row.date === today)
     if (!dayRate) throw rateMissingError()
     return dayRate.rateBsPerUsdE4
   }
 
-  function equivalentFor(input: PaymentInput, rate: number | null): number {
-    if (rate === null) return input.amountCents
-    const equivalent = usdEquivalentCents(input.amountCents, rate)
-    if (equivalent < 1) throw validationError('amountCents')
-    return equivalent
+  function equivalentsFor(
+    input: PaymentInput,
+    rate: number | null,
+    today: string,
+  ): { usdEquivalentCents: number; vesEquivalentCents: number } {
+    if (input.currency === 'USD') {
+      return {
+        usdEquivalentCents: input.amountCents,
+        vesEquivalentCents: rate === null ? 0 : vesEquivalentCents(input.amountCents, rate),
+      }
+    }
+    if (rate === null) throw rateMissingError()
+    if (input.currency === 'VES') {
+      const usd = usdEquivalentCents(input.amountCents, rate)
+      if (usd < 1) throw validationError('amountCents')
+      return { usdEquivalentCents: usd, vesEquivalentCents: input.amountCents }
+    }
+    const ves = vesEquivalentCents(input.amountCents, rate)
+    const usdRate = options.rates.read().find((row) => row.date === today)?.rateBsPerUsdE4 ?? rate
+    const usd = usdEquivalentCents(ves, usdRate)
+    if (usd < 1 || ves < 1) throw validationError('amountCents')
+    return { usdEquivalentCents: usd, vesEquivalentCents: ves }
   }
 
   function listPayments(args: unknown): PaymentSummary[] {
@@ -140,7 +157,9 @@ export function createPaymentsIpcBackend(next: IpcBackend, options: PaymentsBack
       throw referenceMissingError('appointmentId')
     }
     requireActiveMethod(input.methodId)
-    const rate = rateFor(input, dateOf(paidAt))
+    const today = dateOf(paidAt)
+    const rate = rateFor(input, today)
+    const equivalents = equivalentsFor(input, rate, today)
     const created: PaymentSummary = {
       id: nextRecordId(rows),
       appointmentId: input.appointmentId,
@@ -148,7 +167,8 @@ export function createPaymentsIpcBackend(next: IpcBackend, options: PaymentsBack
       currency: input.currency,
       amountCents: input.amountCents,
       rateBsPerUsdE4: rate,
-      usdEquivalentCents: equivalentFor(input, rate),
+      usdEquivalentCents: equivalents.usdEquivalentCents,
+      vesEquivalentCents: equivalents.vesEquivalentCents,
       paidAt,
       voidedAt: null,
       voidedBy: null,

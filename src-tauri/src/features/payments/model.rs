@@ -10,6 +10,8 @@ use crate::features::named_records::RecordFailure;
 pub enum PaymentCurrency {
     #[serde(rename = "USD")]
     Usd,
+    #[serde(rename = "EUR")]
+    Eur,
     #[serde(rename = "VES")]
     Ves,
 }
@@ -18,6 +20,7 @@ impl PaymentCurrency {
     pub fn as_str(self) -> &'static str {
         match self {
             Self::Usd => "USD",
+            Self::Eur => "EUR",
             Self::Ves => "VES",
         }
     }
@@ -25,6 +28,7 @@ impl PaymentCurrency {
     pub fn parse(raw: &str) -> Option<Self> {
         match raw {
             "USD" => Some(Self::Usd),
+            "EUR" => Some(Self::Eur),
             "VES" => Some(Self::Ves),
             _ => None,
         }
@@ -49,6 +53,7 @@ pub struct PaymentSummary {
     pub amount_cents: i64,
     pub rate_bs_per_usd_e4: Option<i64>,
     pub usd_equivalent_cents: i64,
+    pub ves_equivalent_cents: i64,
     pub paid_at: String,
     pub voided_at: Option<String>,
     pub voided_by: Option<i64>,

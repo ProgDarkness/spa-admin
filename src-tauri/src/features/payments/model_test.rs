@@ -21,7 +21,7 @@ fn currency_serializes_as_the_iso_code_and_round_trips() {
         assert_eq!(PaymentCurrency::parse(currency.as_str()), Some(currency));
     }
     assert_eq!(PaymentCurrency::parse("usd"), None);
-    assert_eq!(PaymentCurrency::parse("EUR"), None);
+    assert_eq!(PaymentCurrency::parse("EUR"), Some(PaymentCurrency::Eur));
 }
 
 #[test]
@@ -49,6 +49,7 @@ fn summary_serializes_with_the_names_the_front_expects() {
         amount_cents: 3500,
         rate_bs_per_usd_e4: None,
         usd_equivalent_cents: 3500,
+        ves_equivalent_cents: 0,
         paid_at: "2026-11-12T11:00".to_string(),
         voided_at: None,
         voided_by: None,
@@ -67,6 +68,7 @@ fn summary_serializes_with_the_names_the_front_expects() {
             "amountCents": 3500,
             "rateBsPerUsdE4": null,
             "usdEquivalentCents": 3500,
+            "vesEquivalentCents": 0,
             "paidAt": "2026-11-12T11:00",
             "voidedAt": null,
             "voidedBy": null,

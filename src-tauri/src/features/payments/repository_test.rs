@@ -12,6 +12,7 @@ fn new_payment(appointment_id: i64, paid_at: &str) -> NewPayment {
         amount_cents: 3500,
         rate_bs_per_usd_e4: None,
         usd_equivalent_cents: 3500,
+        ves_equivalent_cents: 0,
         paid_at: paid_at.to_string(),
     }
 }
@@ -23,6 +24,7 @@ fn new_ves_payment(appointment_id: i64, paid_at: &str) -> NewPayment {
         amount_cents: 182_500,
         rate_bs_per_usd_e4: Some(365_000),
         usd_equivalent_cents: 5000,
+        ves_equivalent_cents: 182_500,
         ..new_payment(appointment_id, paid_at)
     }
 }

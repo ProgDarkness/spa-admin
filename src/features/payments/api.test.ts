@@ -65,6 +65,7 @@ describe('createPayment', () => {
       amountCents: 3500,
       rateBsPerUsdE4: null,
       usdEquivalentCents: 3500,
+      vesEquivalentCents: 0,
       paidAt: NOW,
       voidedAt: null,
     })
@@ -85,11 +86,12 @@ describe('createPayment', () => {
     expect(created.usdEquivalentCents).toBe(1825)
   })
 
-  it('un pago USD ignora una tasa enviada y guarda null', async () => {
+  it('un pago USD aplica la tasa enviada y calcula vesEquivalentCents', async () => {
     const created = dataOf(await createPayment(input({ rateBsPerUsdE4: 400000 })))
 
-    expect(created.rateBsPerUsdE4).toBeNull()
+    expect(created.rateBsPerUsdE4).toBe(400000)
     expect(created.usdEquivalentCents).toBe(2000)
+    expect(created.vesEquivalentCents).toBe(80000)
   })
 
   it('permite pagos mixtos USD y VES en la misma cita con ids secuenciales', async () => {

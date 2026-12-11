@@ -101,16 +101,25 @@ fn require_active_method(conn: &Connection, method_id: i64) -> Result<(), Paymen
     }
 }
 
+fn map_equivalent_error(failure: EquivalentError) -> PaymentError {
+    match failure {
+        EquivalentError::Amount => PaymentError::Validation {
+            field: AMOUNT_FIELD,
+        },
+        EquivalentError::Rate => PaymentError::Validation { field: RATE_FIELD },
+    }
+}
+
 fn rate_for(
     conn: &Connection,
     input: &PaymentInput,
     now: &str,
 ) -> Result<Option<i64>, PaymentError> {
-    if input.currency == PaymentCurrency::Usd {
-        return Ok(None);
-    }
     if input.rate_bs_per_usd_e4.is_some() {
         return Ok(input.rate_bs_per_usd_e4);
+    }
+    if input.currency == PaymentCurrency::Usd {
+        return Ok(None);
     }
     let day_rate = find_rate(conn, &now[..DATE_LENGTH])?
         .map(|stored| stored.rate.rate_bs_per_usd_e4)
@@ -118,23 +127,48 @@ fn rate_for(
     Ok(Some(day_rate))
 }
 
-fn equivalent_for(input: &PaymentInput, rate: Option<i64>) -> Result<i64, PaymentError> {
-    let Some(rate) = rate else {
-        return Ok(input.amount_cents);
-    };
-    let equivalent =
-        rules::usd_equivalent_cents(input.amount_cents, rate).map_err(|failure| match failure {
-            EquivalentError::Amount => PaymentError::Validation {
-                field: AMOUNT_FIELD,
-            },
-            EquivalentError::Rate => PaymentError::Validation { field: RATE_FIELD },
-        })?;
-    if equivalent < 1 {
-        return Err(PaymentError::Validation {
-            field: AMOUNT_FIELD,
-        });
+fn equivalents_for(
+    conn: &Connection,
+    input: &PaymentInput,
+    rate: Option<i64>,
+    now: &str,
+) -> Result<(i64, i64), PaymentError> {
+    match input.currency {
+        PaymentCurrency::Usd => {
+            let ves = match rate {
+                Some(r) => rules::ves_equivalent_cents(input.amount_cents, r)
+                    .map_err(map_equivalent_error)?,
+                None => 0,
+            };
+            Ok((input.amount_cents, ves))
+        }
+        PaymentCurrency::Ves => {
+            let r = rate.ok_or(PaymentError::RateMissing)?;
+            let usd =
+                rules::usd_equivalent_cents(input.amount_cents, r).map_err(map_equivalent_error)?;
+            if usd < 1 {
+                return Err(PaymentError::Validation {
+                    field: AMOUNT_FIELD,
+                });
+            }
+            Ok((usd, input.amount_cents))
+        }
+        PaymentCurrency::Eur => {
+            let r = rate.ok_or(PaymentError::RateMissing)?;
+            let ves =
+                rules::ves_equivalent_cents(input.amount_cents, r).map_err(map_equivalent_error)?;
+            let usd_rate = find_rate(conn, &now[..DATE_LENGTH])?
+                .map(|stored| stored.rate.rate_bs_per_usd_e4)
+                .unwrap_or(r);
+            let usd = rules::usd_equivalent_cents(ves, usd_rate).map_err(map_equivalent_error)?;
+            if usd < 1 || ves < 1 {
+                return Err(PaymentError::Validation {
+                    field: AMOUNT_FIELD,
+                });
+            }
+            Ok((usd, ves))
+        }
     }
-    Ok(equivalent)
 }
 
 fn require_payment(conn: &Connection, payment_id: i64) -> Result<PaymentSummary, PaymentError> {
@@ -154,7 +188,7 @@ pub fn create_payment_at(
     })?;
     require_active_method(conn, input.method_id)?;
     let rate = rate_for(conn, input, now)?;
-    let usd_equivalent_cents = equivalent_for(input, rate)?;
+    let (usd_equivalent_cents, ves_equivalent_cents) = equivalents_for(conn, input, rate, now)?;
     let id = repository::insert_payment(
         conn,
         &NewPayment {
@@ -164,6 +198,7 @@ pub fn create_payment_at(
             amount_cents: input.amount_cents,
             rate_bs_per_usd_e4: rate,
             usd_equivalent_cents,
+            ves_equivalent_cents,
             paid_at: now.to_string(),
         },
         actor_id,

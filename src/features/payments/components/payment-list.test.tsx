@@ -23,6 +23,7 @@ function payment(overrides: Partial<Payment>): Payment {
     amountCents: 2000,
     rateBsPerUsdE4: null,
     usdEquivalentCents: 2000,
+    vesEquivalentCents: 0,
     paidAt: '2026-11-12T09:00',
     voidedAt: null,
     voidedBy: null,
@@ -39,11 +40,13 @@ const VES_ACTIVE = payment({
   amountCents: 73000,
   rateBsPerUsdE4: 365000,
   usdEquivalentCents: 2000,
+    vesEquivalentCents: 0,
 })
 const USD_VOIDED = payment({
   id: 3,
   amountCents: 999,
   usdEquivalentCents: 999,
+    vesEquivalentCents: 0,
   voidedAt: '2026-11-12T09:30',
   voidedBy: 1,
   voidReason: 'Monto digitado por error',

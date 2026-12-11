@@ -92,7 +92,13 @@ function amountsOf(
   const ids = new Set(inMonth.filter((row) => statuses.includes(row.status)).map((row) => row.id))
   return payments
     .filter((payment) => payment.voidedAt === null && ids.has(payment.appointmentId))
-    .reduce((totals, payment) => ({ ...totals, [payment.currency]: addSafely(totals[payment.currency], payment.amountCents) }), emptyAmounts())
+    .reduce(
+      (totals, payment) => ({
+        USD: addSafely(totals.USD, payment.usdEquivalentCents),
+        VES: addSafely(totals.VES, payment.vesEquivalentCents),
+      }),
+      emptyAmounts(),
+    )
 }
 
 export function createMetricsIpcBackend(next: IpcBackend, options: MetricsBackendOptions): IpcBackend {

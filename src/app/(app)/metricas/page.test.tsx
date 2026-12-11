@@ -33,7 +33,7 @@ describe('MetricsPage', () => {
     expect(valueOf('Completadas')).toBe('3')
     expect(valueOf('En curso')).toBe('1')
     const revenue = screen.getByRole('region', { name: 'Ingreso del mes' })
-    expect(within(revenue).getByText(amountMatcher(8000, 'USD'))).toBeInTheDocument()
+    expect(within(revenue).getByText(amountMatcher(10000, 'USD'))).toBeInTheDocument()
     const advance = screen.getByRole('region', { name: 'Cobrado por adelantado (citas pendientes)' })
     expect(within(advance).getByText(amountMatcher(0, 'USD'))).toBeInTheDocument()
   })
@@ -46,7 +46,7 @@ describe('MetricsPage', () => {
 
     expect(screen.getByLabelText('Mes')).toHaveValue('2026-10')
     expect(await screen.findByText('Clientes nuevos')).toBeInTheDocument()
-    await screen.findByText(amountMatcher(20500, 'USD'))
+    await screen.findByText(amountMatcher(27500, 'USD'))
     expect(valueOf('Clientes nuevos')).toBe('4')
     expect(valueOf('Completadas')).toBe('6')
     expect(valueOf('En curso')).toBe('0')

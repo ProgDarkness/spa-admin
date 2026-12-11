@@ -6,9 +6,13 @@ export function isActivePayment(payment: Payment): boolean {
 }
 
 export function sumActivePayments(payments: readonly Payment[]): AmountsByCurrency {
-  return payments
-    .filter(isActivePayment)
-    .reduce((totals, payment) => addAmount(totals, payment.currency, payment.amountCents), emptyAmounts())
+  return payments.filter(isActivePayment).reduce(
+    (totals, payment) =>
+      payment.currency === 'EUR'
+        ? addAmount(addAmount(totals, 'USD', payment.usdEquivalentCents), 'VES', payment.vesEquivalentCents)
+        : addAmount(totals, payment.currency, payment.amountCents),
+    emptyAmounts(),
+  )
 }
 
 export function usdTotalOfActivePayments(payments: readonly Payment[]): Cents {

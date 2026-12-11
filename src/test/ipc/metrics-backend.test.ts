@@ -45,14 +45,16 @@ function appointment(
 }
 
 function payment(id: number, appointmentId: number, overrides: Partial<PaymentSummary> = {}): PaymentSummary {
+  const amountCents = overrides.amountCents ?? 1_000
   return {
     id,
     appointmentId,
     methodId: 1,
     currency: 'USD',
-    amountCents: 1_000,
+    amountCents,
     rateBsPerUsdE4: null,
-    usdEquivalentCents: 1_000,
+    usdEquivalentCents: overrides.usdEquivalentCents ?? amountCents,
+    vesEquivalentCents: 0,
     paidAt: '2026-11-12T09:00',
     voidedAt: null,
     voidedBy: null,
@@ -62,7 +64,7 @@ function payment(id: number, appointmentId: number, overrides: Partial<PaymentSu
 }
 
 function vesPayment(id: number, appointmentId: number, amountCents: number): PaymentSummary {
-  return payment(id, appointmentId, { currency: 'VES', amountCents, rateBsPerUsdE4: 365_000, usdEquivalentCents: 1 })
+  return payment(id, appointmentId, { currency: 'VES', amountCents, rateBsPerUsdE4: 365_000, usdEquivalentCents: 1, vesEquivalentCents: amountCents })
 }
 
 function voided(row: PaymentSummary): PaymentSummary {
@@ -224,7 +226,7 @@ describe('getMonthlyMetrics', () => {
       payments: [payment(1, 1, { amountCents: 2_000 }), payment(2, 2, { amountCents: 500 }), vesPayment(3, 1, 54_750)],
     })
 
-    expect((await metricsOf(NOVEMBER)).revenueByCurrency).toEqual(amounts(2_500, 54_750))
+    expect((await metricsOf(NOVEMBER)).revenueByCurrency).toEqual(amounts(2_501, 54_750))
   })
 
   it('un pago anulado no suma en ningún bucket', async () => {
@@ -275,7 +277,7 @@ describe('getMonthlyMetrics', () => {
       payments: [vesPayment(1, 1, 73_000)],
     })
 
-    expect((await metricsOf(NOVEMBER)).pendingByCurrency).toEqual(amounts(0, 73_000))
+    expect((await metricsOf(NOVEMBER)).pendingByCurrency).toEqual(amounts(1, 73_000))
   })
 
   it('un pago de una cita inexistente no suma en ningún bucket', async () => {

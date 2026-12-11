@@ -5,7 +5,7 @@ use super::model::{PaymentCurrency, PaymentSummary};
 use crate::db::DbError;
 
 const PAYMENT_SUMMARY_SQL: &str = "SELECT id, appointment_id, method_id, currency, amount_cents, \
-     rate_bs_per_usd_e4, usd_equivalent_cents, paid_at, voided_at, voided_by, void_reason \
+     rate_bs_per_usd_e4, usd_equivalent_cents, ves_equivalent_cents, paid_at, voided_at, voided_by, void_reason \
      FROM appointment_payments";
 
 const LOCAL_MINUTE: &str = "strftime('%Y-%m-%dT%H:%M', 'now', 'localtime')";
@@ -21,6 +21,7 @@ pub struct NewPayment {
     pub amount_cents: i64,
     pub rate_bs_per_usd_e4: Option<i64>,
     pub usd_equivalent_cents: i64,
+    pub ves_equivalent_cents: i64,
     pub paid_at: String,
 }
 
@@ -40,10 +41,11 @@ pub(crate) fn payment_summary(row: &Row<'_>) -> rusqlite::Result<PaymentSummary>
         amount_cents: row.get(4)?,
         rate_bs_per_usd_e4: row.get(5)?,
         usd_equivalent_cents: row.get(6)?,
-        paid_at: row.get(7)?,
-        voided_at: row.get(8)?,
-        voided_by: row.get(9)?,
-        void_reason: row.get(10)?,
+        ves_equivalent_cents: row.get(7)?,
+        paid_at: row.get(8)?,
+        voided_at: row.get(9)?,
+        voided_by: row.get(10)?,
+        void_reason: row.get(11)?,
     })
 }
 
@@ -54,8 +56,8 @@ pub fn insert_payment(
 ) -> Result<i64, DbError> {
     conn.execute(
         "INSERT INTO appointment_payments (appointment_id, method_id, currency, amount_cents, \
-         rate_bs_per_usd_e4, usd_equivalent_cents, paid_at, created_by, updated_by) \
-         VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?8)",
+         rate_bs_per_usd_e4, usd_equivalent_cents, ves_equivalent_cents, paid_at, created_by, updated_by) \
+         VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?9)",
         params![
             payment.appointment_id,
             payment.method_id,
@@ -63,6 +65,7 @@ pub fn insert_payment(
             payment.amount_cents,
             payment.rate_bs_per_usd_e4,
             payment.usd_equivalent_cents,
+            payment.ves_equivalent_cents,
             payment.paid_at,
             actor_id
         ],

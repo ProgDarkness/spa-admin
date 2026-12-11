@@ -13,7 +13,7 @@ export type RateE4 = number
 export type LocalDate = string
 export type LocalDateTime = string
 export type YearMonth = string
-export type Currency = 'USD' | 'VES'
+export type Currency = 'USD' | 'EUR' | 'VES'
 
 export const PERMISSION_KEYS = [
   'clients.read',
@@ -105,6 +105,7 @@ export type Payment = {
   amountCents: Cents
   rateBsPerUsdE4: RateE4 | null
   usdEquivalentCents: Cents
+  vesEquivalentCents: Cents
   paidAt: LocalDateTime
   voidedAt: LocalDateTime | null
   voidedBy: Id | null

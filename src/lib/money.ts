@@ -22,6 +22,15 @@ export function usdEquivalentCents(amountVesCents: Cents, rate: RateE4): Cents {
   return result
 }
 
+export function vesEquivalentCents(amountForeignCents: Cents, rate: RateE4): Cents {
+  if (!isNonNegativeSafeInteger(amountForeignCents)) throw new RangeError('amountForeignCents debe ser un entero seguro no negativo')
+  if (!isNonNegativeSafeInteger(rate) || rate === 0) throw new RangeError('rate debe ser un entero seguro positivo')
+  const roundedHalfUp = (2n * BigInt(amountForeignCents) * BigInt(rate) + RATE_SCALE_BIG) / (2n * RATE_SCALE_BIG)
+  const result = Number(roundedHalfUp)
+  if (!Number.isSafeInteger(result)) throw new RangeError('el equivalente excede el rango seguro')
+  return result
+}
+
 function parseScaledDecimal(text: string, decimals: number, max: number): number | null {
   const match = new RegExp(`^(\\d+)(?:[.,](\\d{1,${decimals}}))?$`).exec(text.trim())
   if (!match) return null
@@ -62,6 +71,6 @@ export function emptyAmounts(): AmountsByCurrency {
   return { USD: 0, VES: 0 }
 }
 
-export function addAmount(totals: AmountsByCurrency, currency: Currency, cents: Cents): AmountsByCurrency {
+export function addAmount(totals: AmountsByCurrency, currency: 'USD' | 'VES', cents: Cents): AmountsByCurrency {
   return { ...totals, [currency]: totals[currency] + cents }
 }

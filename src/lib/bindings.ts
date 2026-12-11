@@ -265,7 +265,7 @@ export type PasswordReset = {
 	newPassword: string,
 };
 
-export type PaymentCurrency = "USD" | "VES";
+export type PaymentCurrency = "USD" | "EUR" | "VES";
 
 export type PaymentInput = {
 	appointmentId: number,
@@ -309,6 +309,7 @@ export type PaymentSummary = {
 	amountCents: number,
 	rateBsPerUsdE4: number | null,
 	usdEquivalentCents: number,
+	vesEquivalentCents: number,
 	paidAt: string,
 	voidedAt: string | null,
 	voidedBy: number | null,

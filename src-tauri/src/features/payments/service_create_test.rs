@@ -39,7 +39,7 @@ fn a_usd_payment_is_stored_now_without_rate_and_equal_to_its_amount() {
 }
 
 #[test]
-fn a_usd_payment_ignores_a_rate_sent_by_the_caller() {
+fn a_usd_payment_applies_the_rate_sent_by_the_caller_for_ves_equivalent() {
     let fixture = fixture();
     let appointment = completed(&fixture);
     let mut input = usd(appointment, 3500);
@@ -47,7 +47,30 @@ fn a_usd_payment_ignores_a_rate_sent_by_the_caller() {
 
     let created = pay(&fixture, &input);
 
-    assert_eq!(created.rate_bs_per_usd_e4, None);
+    assert_eq!(created.rate_bs_per_usd_e4, Some(DAY_RATE));
+    assert_eq!(created.usd_equivalent_cents, 3500);
+    assert_eq!(created.ves_equivalent_cents, 127_750);
+}
+
+#[test]
+fn an_eur_payment_computes_ves_and_usd_equivalents() {
+    let fixture = fixture();
+    let appointment = completed(&fixture);
+    add_rate(&fixture, "2026-11-12", DAY_RATE);
+    let input = PaymentInput {
+        appointment_id: appointment,
+        method_id: 1,
+        currency: PaymentCurrency::Eur,
+        amount_cents: 10_000,              // 100.00 EUR
+        rate_bs_per_usd_e4: Some(400_000), // 40.00 Bs/EUR
+    };
+
+    let created = pay(&fixture, &input);
+
+    assert_eq!(created.currency, PaymentCurrency::Eur);
+    assert_eq!(created.rate_bs_per_usd_e4, Some(400_000));
+    assert_eq!(created.ves_equivalent_cents, 400_000); // 4000.00 Bs
+    assert_eq!(created.usd_equivalent_cents, 10_959); // 4000.00 / 36.50 = 109.59 USD
 }
 
 #[test]

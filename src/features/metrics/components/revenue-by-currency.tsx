@@ -1,7 +1,7 @@
-import type { AmountsByCurrency, Currency } from '@/lib/model'
+import type { AmountsByCurrency } from '@/lib/model'
 import { formatCents } from '@/lib/money'
 
-const CURRENCIES: readonly Currency[] = ['USD', 'VES']
+const CURRENCIES = ['USD', 'VES'] as const
 
 export type RevenueByCurrencyProps = {
   revenue: AmountsByCurrency

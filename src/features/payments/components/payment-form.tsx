@@ -38,7 +38,7 @@ function useRateAutofill(form: PaymentFormApi, currency: PaymentFormValues['curr
   const isRateTouched = form.formState.dirtyFields.rate === true
 
   useEffect(() => {
-    if (currency === 'VES' && todayRateValue !== null && !isRateTouched) {
+    if (todayRateValue !== null && !isRateTouched) {
       form.setValue('rate', rateInputText(todayRateValue))
     }
   }, [currency, todayRateValue, isRateTouched, form])
@@ -116,6 +116,7 @@ function MethodFields({ control, activeMethods }: Pick<PaymentFieldsProps, 'cont
             <FormControl>
               <NativeSelect {...field}>
                 <option value="USD">Dólares (USD)</option>
+                <option value="EUR">Euros (EUR)</option>
                 <option value="VES">Bolívares (VES)</option>
               </NativeSelect>
             </FormControl>
@@ -143,13 +144,13 @@ function AmountFields({ control, currency }: Pick<PaymentFieldsProps, 'control' 
           </FormItem>
         )}
       />
-      {currency === 'VES' ? (
+      {currency === 'VES' || currency === 'EUR' ? (
         <FormField
           control={control}
           name="rate"
           render={({ field }) => (
             <FormItem>
-              <FormLabel>Tasa (Bs por USD)</FormLabel>
+              <FormLabel>{currency === 'EUR' ? 'Tasa (Bs por EUR)' : 'Tasa (Bs por USD)'}</FormLabel>
               <FormControl>
                 <Input inputMode="decimal" autoComplete="off" placeholder="36,50" {...field} />
               </FormControl>
@@ -197,13 +198,13 @@ export function PaymentForm({ appointmentId, onSaved }: PaymentFormProps) {
   const currency = useWatch({ control: form.control, name: 'currency' })
   const { feedback, submit, isPending } = usePaymentSubmission(appointmentId, onSaved, form)
   useRateAutofill(form, currency, availableRates[0]?.rateBsPerUsdE4 ?? null)
-  const isTodayRateMissing = currency === 'VES' && todayRates.data !== undefined && availableRates.length === 0
+  const isTodayRateMissing = (currency === 'VES' || currency === 'EUR') && todayRates.data !== undefined && availableRates.length === 0
   const activeMethods = (methods.data ?? []).filter((method) => method.active)
 
   return (
     <Form {...form}>
       <form onSubmit={form.handleSubmit(submit)} className="grid gap-4" noValidate>
-        {currency === 'VES' && availableRates.length > 0 ? (
+        {availableRates.length > 0 ? (
           <div className="grid gap-1.5">
             <label htmlFor="payment-rate-preset" className="text-sm font-medium">
               Tasa del día

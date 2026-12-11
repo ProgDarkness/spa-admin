@@ -21,6 +21,7 @@ const PAYMENT_KEYS = [
   'paidAt',
   'rateBsPerUsdE4',
   'usdEquivalentCents',
+  'vesEquivalentCents',
   'voidReason',
   'voidedAt',
   'voidedBy',
