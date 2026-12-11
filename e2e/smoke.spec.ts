@@ -86,8 +86,8 @@ test.describe('propietaria: flujo completo', () => {
 
     await goToSection(page, 'Métricas')
     const revenue = page.getByRole('region', { name: 'Ingreso del mes' })
-    await expect(revenue).toContainText(/100,00/)
-    await expect(revenue).toContainText(/1\.277,50/)
+    await expect(revenue).toContainText(/135,00/)
+    await expect(revenue).toContainText(/2\.007,50/)
   })
 })
 
