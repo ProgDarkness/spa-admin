@@ -17,8 +17,8 @@ fn add_payment(fixture: &AppFixture) {
         .with_conn(|conn| {
             conn.execute(
                 "INSERT INTO appointment_payments (appointment_id, method_id, currency, \
-                 amount_cents, usd_equivalent_cents, paid_at) \
-                 VALUES (1, 1, 'USD', 3500, 3500, '2026-11-12T11:00')",
+                 amount_cents, usd_equivalent_cents, ves_equivalent_cents, paid_at) \
+                 VALUES (1, 1, 'USD', 3500, 3500, 0, '2026-11-12T11:00')",
                 [],
             )?;
             Ok(())

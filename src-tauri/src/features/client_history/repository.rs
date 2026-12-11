@@ -15,7 +15,7 @@ const ENTRIES_SQL: &str = "SELECT a.id, a.client_id, a.service_id, a.resource_id
      WHERE a.client_id = ?1 ORDER BY a.starts_at DESC, a.id DESC";
 
 const PAYMENTS_SQL: &str = "SELECT p.id, p.appointment_id, p.method_id, p.currency, \
-     p.amount_cents, p.rate_bs_per_usd_e4, p.usd_equivalent_cents, p.paid_at, p.voided_at, \
+     p.amount_cents, p.rate_bs_per_usd_e4, p.usd_equivalent_cents, p.ves_equivalent_cents, p.paid_at, p.voided_at, \
      p.voided_by, p.void_reason \
      FROM appointment_payments p JOIN appointments a ON a.id = p.appointment_id \
      WHERE a.client_id = ?1 ORDER BY p.paid_at, p.id";

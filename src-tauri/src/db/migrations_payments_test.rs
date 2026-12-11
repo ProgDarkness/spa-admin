@@ -54,9 +54,17 @@ fn seed_references(conn: &Connection) {
 }
 
 fn insert(conn: &Connection, row: &Row<'_>) -> rusqlite::Result<usize> {
+    let ves_equivalent = match row.currency {
+        "VES" => row.amount,
+        _ => match row.rate {
+            Some(r) => (2 * row.amount * r + 10_000) / 20_000,
+            None => 0,
+        },
+    };
     conn.execute(
         "INSERT INTO appointment_payments (appointment_id, method_id, currency, amount_cents, \
-         rate_bs_per_usd_e4, usd_equivalent_cents, paid_at) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7)",
+         rate_bs_per_usd_e4, usd_equivalent_cents, ves_equivalent_cents, paid_at) \
+         VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8)",
         params![
             row.appointment_id,
             row.method_id,
@@ -64,6 +72,7 @@ fn insert(conn: &Connection, row: &Row<'_>) -> rusqlite::Result<usize> {
             row.amount,
             row.rate,
             row.usd_equivalent,
+            ves_equivalent,
             row.paid_at
         ],
     )
@@ -150,8 +159,8 @@ fn valid_usd_and_ves_rows_are_accepted_with_minute_precision_timestamps() {
 }
 
 #[test]
-fn a_usd_payment_with_a_rate_is_rejected() {
-    assert!(rejected(Row {
+fn a_usd_payment_with_a_rate_is_accepted() {
+    assert!(!rejected(Row {
         rate: Some(365_000),
         ..USD
     }));

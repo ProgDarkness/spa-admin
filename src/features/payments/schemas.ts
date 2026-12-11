@@ -9,7 +9,7 @@ const RATE_MESSAGE = 'Ingresa una tasa mayor que cero con hasta 4 decimales'
 const REASON_MESSAGE = 'Indica el motivo de la anulación'
 const WHOLE_NUMBER_PATTERN = /^\d+$/
 
-const currencySchema = z.enum(['USD', 'VES'], { error: 'Selecciona la moneda' })
+const currencySchema = z.enum(['USD', 'EUR', 'VES'], { error: 'Selecciona la moneda' })
 
 const identifierSchema = z.number().int('Identificador inválido').min(1, 'Identificador inválido')
 
@@ -42,9 +42,9 @@ export type PaymentFormData = Omit<PaymentInput, 'appointmentId'>
 
 type RateOutcome = { rate: number | null; failed: boolean }
 
-function rateOf(currency: Currency, rateText: string): RateOutcome {
+function rateOf(_currency: Currency, rateText: string): RateOutcome {
   const trimmed = rateText.trim()
-  if (currency === 'USD' || trimmed === '') return { rate: null, failed: false }
+  if (trimmed === '') return { rate: null, failed: false }
   const parsed = parseRateE4(trimmed)
   return { rate: parsed, failed: parsed === null }
 }

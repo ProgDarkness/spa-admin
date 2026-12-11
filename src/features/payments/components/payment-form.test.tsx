@@ -72,7 +72,7 @@ describe('PaymentForm', () => {
 
     expect(await screen.findByRole('status')).toHaveTextContent('Pago registrado')
     expect(await paymentsOfAppointment(APPOINTMENT_ID)).toMatchObject([
-      { appointmentId: APPOINTMENT_ID, methodId: 3, currency: 'USD', amountCents: 2550, rateBsPerUsdE4: null, usdEquivalentCents: 2550 },
+      { appointmentId: APPOINTMENT_ID, methodId: 3, currency: 'USD', amountCents: 2550, rateBsPerUsdE4: 365000, usdEquivalentCents: 2550, vesEquivalentCents: 93075 },
     ])
     expect(onSaved).toHaveBeenCalledTimes(1)
     expect(screen.getByLabelText('Monto')).toHaveValue('')

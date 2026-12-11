@@ -231,6 +231,7 @@ function buildPayments(appointments: readonly Appointment[]): Payment[] {
       amountCents: spec.amountCents,
       rateBsPerUsdE4: isVes ? SEED_RATE_E4 : null,
       usdEquivalentCents: isVes ? usdEquivalentCents(spec.amountCents, SEED_RATE_E4) : spec.amountCents,
+      vesEquivalentCents: isVes ? spec.amountCents : 0,
       paidAt: appointment.startsAt,
       voidedAt: isVoided ? addMinutes(appointment.startsAt, VOID_DELAY_MIN) : null,
       voidedBy: isVoided ? OWNER_USER_ID : null,

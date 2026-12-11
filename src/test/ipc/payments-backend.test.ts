@@ -165,6 +165,7 @@ describe('createPayment', () => {
       amountCents: 3_500,
       rateBsPerUsdE4: null,
       usdEquivalentCents: 3_500,
+      vesEquivalentCents: 0,
       paidAt: NOW_LOCAL,
       voidedAt: null,
       voidedBy: null,
@@ -172,10 +173,11 @@ describe('createPayment', () => {
     })
   })
 
-  it('un pago USD ignora una tasa válida enviada y rechaza una inválida', async () => {
-    const ignored = await pay(usd(2_000, { rateBsPerUsdE4: 400_000 }))
+  it('un pago USD aplica una tasa válida enviada y rechaza una inválida', async () => {
+    const applied = await pay(usd(2_000, { rateBsPerUsdE4: 400_000 }))
 
-    expect(ignored.rateBsPerUsdE4).toBeNull()
+    expect(applied.rateBsPerUsdE4).toBe(400_000)
+    expect(applied.vesEquivalentCents).toBe(80_000)
     expect(await failureOf(() => commands.createPayment(usd(2_000, { rateBsPerUsdE4: 0 })))).toBe('validation:rateBsPerUsdE4')
     expect(await failureOf(() => commands.createPayment(usd(2_000, { rateBsPerUsdE4: MAX_RATE + 1 })))).toBe(
       'validation:rateBsPerUsdE4',
@@ -440,6 +442,7 @@ function paymentRow(id: number): PaymentSummary {
     amountCents: 1_000,
     rateBsPerUsdE4: null,
     usdEquivalentCents: 1_000,
+    vesEquivalentCents: 0,
     paidAt: NOW_LOCAL,
     voidedAt: null,
     voidedBy: null,

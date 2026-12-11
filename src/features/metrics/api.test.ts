@@ -105,7 +105,7 @@ describe('getMonthlyMetrics contra el seed con hoy 2026-11-12', () => {
       newClients: OCTOBER_FIRST_COMPLETED_CLIENTS.length,
       recurringClients: 0,
       appointments: { scheduled: 0, inProgress: 0, completed: OCTOBER_COMPLETED_APPOINTMENT_IDS.length, cancelled: 1, noShow: 1 },
-      revenueByCurrency: { USD: 3500 + 12000 + 3500 + 1500, VES: 182500 + 73000 },
+      revenueByCurrency: { USD: 3500 + 5000 + 12000 + 3500 + 1500 + 2000, VES: 182500 + 73000 },
       collectedOnNonCompletedByCurrency: { USD: 0, VES: 0 },
     })
   })
@@ -116,7 +116,7 @@ describe('getMonthlyMetrics contra el seed con hoy 2026-11-12', () => {
       newClients: 1,
       recurringClients: 2,
       appointments: { scheduled: 2, inProgress: 1, completed: 3, cancelled: 1, noShow: 1 },
-      revenueByCurrency: { USD: 2000 + 6000, VES: 73000 },
+      revenueByCurrency: { USD: 2000 + 2000 + 6000, VES: 73000 },
       collectedOnNonCompletedByCurrency: { USD: 1500, VES: 0 },
       pendingByCurrency: { USD: 0, VES: 0 },
     })
@@ -128,7 +128,7 @@ describe('getMonthlyMetrics contra el seed con hoy 2026-11-12', () => {
     const metrics = dataOf(await getMonthlyMetrics('2026-11'))
 
     expect(metrics.pendingByCurrency).toEqual({ USD: 2_500, VES: 0 })
-    expect(metrics.revenueByCurrency).toEqual({ USD: 8000, VES: 73000 })
+    expect(metrics.revenueByCurrency).toEqual({ USD: 10000, VES: 73000 })
   })
 
   it('un mes sin datos devuelve ceros', async () => {

@@ -19,18 +19,18 @@ const TURNOVER_SQL: &str = "SELECT COUNT(*), COALESCE(SUM(is_recurring), 0) FROM
      GROUP BY a.client_id)";
 
 const AMOUNTS_SQL: &str = "SELECT \
-     COALESCE(SUM(CASE WHEN a.status = 'completed' AND p.currency = 'USD' \
-        THEN p.amount_cents END), 0), \
-     COALESCE(SUM(CASE WHEN a.status = 'completed' AND p.currency = 'VES' \
-        THEN p.amount_cents END), 0), \
-     COALESCE(SUM(CASE WHEN a.status IN ('cancelled', 'no_show') AND p.currency = 'USD' \
-        THEN p.amount_cents END), 0), \
-     COALESCE(SUM(CASE WHEN a.status IN ('cancelled', 'no_show') AND p.currency = 'VES' \
-        THEN p.amount_cents END), 0), \
-     COALESCE(SUM(CASE WHEN a.status IN ('scheduled', 'in_progress') AND p.currency = 'USD' \
-        THEN p.amount_cents END), 0), \
-     COALESCE(SUM(CASE WHEN a.status IN ('scheduled', 'in_progress') AND p.currency = 'VES' \
-        THEN p.amount_cents END), 0) \
+     COALESCE(SUM(CASE WHEN a.status = 'completed' \
+        THEN p.usd_equivalent_cents END), 0), \
+     COALESCE(SUM(CASE WHEN a.status = 'completed' \
+        THEN p.ves_equivalent_cents END), 0), \
+     COALESCE(SUM(CASE WHEN a.status IN ('cancelled', 'no_show') \
+        THEN p.usd_equivalent_cents END), 0), \
+     COALESCE(SUM(CASE WHEN a.status IN ('cancelled', 'no_show') \
+        THEN p.ves_equivalent_cents END), 0), \
+     COALESCE(SUM(CASE WHEN a.status IN ('scheduled', 'in_progress') \
+        THEN p.usd_equivalent_cents END), 0), \
+     COALESCE(SUM(CASE WHEN a.status IN ('scheduled', 'in_progress') \
+        THEN p.ves_equivalent_cents END), 0) \
      FROM appointments a JOIN appointment_payments p ON p.appointment_id = a.id \
      WHERE a.starts_at >= ?1 AND a.starts_at < ?2 AND p.voided_at IS NULL";
 

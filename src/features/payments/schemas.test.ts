@@ -24,7 +24,7 @@ describe('paymentInputSchema', () => {
     ['rateBsPerUsdE4', MAX_RATE_E4 + 1],
     ['methodId', 0],
     ['appointmentId', 1.2],
-    ['currency', 'EUR'],
+    ['currency', 'BRL'],
   ])('rechaza %s = %s indicando el campo', (field, value) => {
     const result = paymentInputSchema.safeParse({ ...VALID_INPUT, [field]: value })
 
@@ -59,10 +59,10 @@ describe('paymentFormSchema', () => {
     })
   })
 
-  it('usa tasa null cuando la moneda es USD aunque haya texto de tasa', () => {
+  it('aplica la tasa cuando la moneda es USD y hay texto de tasa', () => {
     const result = paymentFormSchema.safeParse({ methodId: '1', currency: 'USD', amount: '25', rate: '36,5' })
 
-    expect(result.success && result.data).toEqual({ methodId: 1, currency: 'USD', amountCents: 2500, rateBsPerUsdE4: null })
+    expect(result.success && result.data).toEqual({ methodId: 1, currency: 'USD', amountCents: 2500, rateBsPerUsdE4: 365_000 })
   })
 
   it('usa tasa null en VES cuando el texto de tasa está vacío', () => {

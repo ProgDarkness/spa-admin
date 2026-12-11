@@ -99,12 +99,11 @@ test.describe('propietaria: registro de pagos', () => {
 
     const payment = dialog.getByRole('listitem').filter({ hasText: 'Zelle' })
     await expect(payment).toContainText(/25,00/)
-    await expect(payment).not.toContainText('Tasa')
     await expect(dialog.getByLabel('Tasa (Bs por USD)')).toHaveCount(0)
     await expect(dialog.getByRole('group', { name: 'Totales cobrados' })).toContainText(/Total USD:\s*\S*\s*25,00/)
 
     expect(await paymentsOf(page, SCHEDULED_APPOINTMENT_ID)).toMatchObject([
-      { currency: 'USD', amountCents: 2_500, rateBsPerUsdE4: null, usdEquivalentCents: 2_500 },
+      { currency: 'USD', amountCents: 2_500, rateBsPerUsdE4: 365_000, usdEquivalentCents: 2_500, vesEquivalentCents: 91_250 },
     ])
   })
 

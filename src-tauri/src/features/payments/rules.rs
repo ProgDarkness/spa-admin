@@ -29,6 +29,22 @@ pub fn usd_equivalent_cents(amount_cents: i64, rate_e4: i64) -> Result<i64, Equi
         .ok_or(EquivalentError::Amount)
 }
 
+pub fn ves_equivalent_cents(amount_cents: i64, rate_e4: i64) -> Result<i64, EquivalentError> {
+    if !(0..=MAX_AMOUNT_CENTS).contains(&amount_cents) {
+        return Err(EquivalentError::Amount);
+    }
+    if !(1..=MAX_RATE_E4).contains(&rate_e4) {
+        return Err(EquivalentError::Rate);
+    }
+    let amount = i128::from(amount_cents);
+    let rate = i128::from(rate_e4);
+    let rounded_half_up = (2 * amount * rate + RATE_SCALE) / (2 * RATE_SCALE);
+    i64::try_from(rounded_half_up)
+        .ok()
+        .filter(|equivalent| *equivalent <= MAX_JS_SAFE_INTEGER)
+        .ok_or(EquivalentError::Amount)
+}
+
 pub fn valid_void_reason(raw: &str) -> Option<String> {
     let trimmed = raw.trim();
     let length = trimmed.chars().count();

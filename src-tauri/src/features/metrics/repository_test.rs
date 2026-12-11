@@ -131,7 +131,7 @@ fn usd_and_ves_are_summed_separately_without_conversion() {
     pay(&fixture, &usd(second, 500));
     pay(&fixture, &ves(first, 54_750, Some(DAY_RATE)));
 
-    assert_eq!(amounts(&fixture).revenue, of(2500, 54_750));
+    assert_eq!(amounts(&fixture).revenue, of(4000, 54_750));
 }
 
 #[test]
@@ -181,7 +181,7 @@ fn a_deposit_on_a_scheduled_appointment_is_pending_in_its_currency() {
     let scheduled = insert_short(&fixture, ACTIVE_CLIENT, "2026-11-12T10:00", Scheduled);
     pay(&fixture, &ves(scheduled, 73_000, Some(DAY_RATE)));
 
-    assert_eq!(amounts(&fixture).pending, of(0, 73_000));
+    assert_eq!(amounts(&fixture).pending, of(2000, 73_000));
 }
 
 #[test]

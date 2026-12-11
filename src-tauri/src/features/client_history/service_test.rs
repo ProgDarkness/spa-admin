@@ -102,8 +102,8 @@ fn five_thousand_payments_at_the_cap_are_summed_without_overflow() {
         &format!(
             "WITH RECURSIVE n(i) AS (SELECT 1 UNION ALL SELECT i + 1 FROM n WHERE i < 5000) \
              INSERT INTO appointment_payments (appointment_id, method_id, currency, \
-             amount_cents, usd_equivalent_cents, paid_at) \
-             SELECT {done}, 1, 'USD', 100000000000, 100000000000, '2026-11-10T09:00' FROM n"
+             amount_cents, usd_equivalent_cents, ves_equivalent_cents, paid_at) \
+             SELECT {done}, 1, 'USD', 100000000000, 100000000000, 0, '2026-11-10T09:00' FROM n"
         ),
     );
 
@@ -123,8 +123,8 @@ fn insert_cap_payments(
         &format!(
             "WITH RECURSIVE n(i) AS (SELECT 1 UNION ALL SELECT i + 1 FROM n WHERE i < {rows}) \
              INSERT INTO appointment_payments (appointment_id, method_id, currency, \
-             amount_cents, usd_equivalent_cents, paid_at) \
-             SELECT {appointment}, 1, 'USD', 100000000000, 100000000000, '2026-11-10T09:00' FROM n"
+             amount_cents, usd_equivalent_cents, ves_equivalent_cents, paid_at) \
+             SELECT {appointment}, 1, 'USD', 100000000000, 100000000000, 0, '2026-11-10T09:00' FROM n"
         ),
     );
 }

@@ -18,6 +18,7 @@ const PAYMENT: Payment = {
   amountCents: 2000,
   rateBsPerUsdE4: null,
   usdEquivalentCents: 2000,
+    vesEquivalentCents: 0,
   paidAt: '2026-11-12T09:00',
   voidedAt: null,
   voidedBy: null,

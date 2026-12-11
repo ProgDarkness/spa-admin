@@ -16,6 +16,7 @@ function payment(overrides: Partial<Payment>): Payment {
     amountCents: 73000,
     rateBsPerUsdE4: 365000,
     usdEquivalentCents: 2000,
+    vesEquivalentCents: 0,
     paidAt: '2026-11-12T09:00',
     voidedAt: null,
     voidedBy: null,

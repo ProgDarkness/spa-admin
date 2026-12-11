@@ -66,6 +66,7 @@ function payment(id: number, appointmentId: number, overrides: Partial<PaymentSu
     amountCents: 1_000,
     rateBsPerUsdE4: null,
     usdEquivalentCents: 1_000,
+    vesEquivalentCents: 0,
     paidAt: '2026-11-12T09:00',
     voidedAt: null,
     voidedBy: null,

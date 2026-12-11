@@ -50,9 +50,9 @@ const HIGHEST_RATE: i64 = 100_000_000_000;
 fn payment_columns(currency: &str, amount: i64) -> String {
     match currency {
         "VES" => format!(
-            "'VES', {amount}, {HIGHEST_RATE}, ({amount} * 20000 + {HIGHEST_RATE}) / (2 * {HIGHEST_RATE})"
+            "'VES', {amount}, {HIGHEST_RATE}, ({amount} * 20000 + {HIGHEST_RATE}) / (2 * {HIGHEST_RATE}), {amount}"
         ),
-        _ => format!("'USD', {amount}, NULL, {amount}"),
+        _ => format!("'USD', {amount}, NULL, {amount}, 0"),
     }
 }
 
@@ -66,7 +66,7 @@ fn bulk_payments(fixture: &Fixture, appointment_id: i64, currency: &str, total_c
             "WITH RECURSIVE counter(n) AS (SELECT 1 UNION ALL SELECT n + 1 FROM counter \
              WHERE n < {full_payments}) \
              INSERT INTO appointment_payments (appointment_id, method_id, currency, \
-             amount_cents, rate_bs_per_usd_e4, usd_equivalent_cents, paid_at) \
+             amount_cents, rate_bs_per_usd_e4, usd_equivalent_cents, ves_equivalent_cents, paid_at) \
              SELECT {appointment_id}, 1, {full_columns}, '2026-11-12T11:00' FROM counter"
         ),
     );
@@ -75,7 +75,7 @@ fn bulk_payments(fixture: &Fixture, appointment_id: i64, currency: &str, total_c
         fixture,
         &format!(
             "INSERT INTO appointment_payments (appointment_id, method_id, currency, \
-             amount_cents, rate_bs_per_usd_e4, usd_equivalent_cents, paid_at) \
+             amount_cents, rate_bs_per_usd_e4, usd_equivalent_cents, ves_equivalent_cents, paid_at) \
              VALUES ({appointment_id}, 1, {remainder_columns}, '2026-11-12T11:00')"
         ),
     );
